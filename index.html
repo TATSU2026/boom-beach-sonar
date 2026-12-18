@@ -176,7 +176,7 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 .odds-control{margin-inline-start:auto;gap:5px;padding:5px 2px;font-size:13px;cursor:pointer;color:var(--muted)}
 .odds-control input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
 
-/* F4.4.6: the ocean and controls stay fixed; only the board scales. */
+/* v4.4.6: the ocean and controls stay fixed; only the board scales. */
 .sea .scene{min-width:0;aspect-ratio:1.12;touch-action:none}
 .sea .board{top:48%;width:61%;transform:translate(-50%,-50%) perspective(185cqw) rotateX(44deg) rotateZ(45deg) scale(var(--board-zoom,1));transform-origin:center;touch-action:none}
 .sea-controls{position:absolute;inset:0;z-index:5;pointer-events:none}
@@ -315,6 +315,33 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 .sea-controls #confirm-sunk:disabled{opacity:1;color:#dce8e7}
 .sea-controls #confirm-sunk:disabled::before{background:rgb(24 89 99 / 80%)}
 </style><style>
+/* v5.2.1: light corner buttons. The old dark-teal fill blended into the sea, so players missed them. */
+.sea-controls [data-mode],.sea-controls #reset{color:#0b3b48}
+.sea-controls [data-mode]::before,.sea-controls #reset::before{background:linear-gradient(135deg,rgb(252 255 254 / 96%),rgb(212 235 233 / 93%))}
+.sea-controls [data-mode][aria-pressed=true]{color:#103746}
+.sea-controls [data-mode][aria-pressed=true]::before{background:linear-gradient(135deg,#ffe28c,#f6bf35)}
+.sea-controls #confirm-sunk:disabled{color:#4d7176}
+.sea-controls #confirm-sunk:disabled::before{background:rgb(236 247 245 / 72%)}
+.sea-controls #confirm-sunk:enabled{color:#fff}
+.sea-controls #confirm-sunk:enabled::before{background:linear-gradient(135deg,#21a383,#127a63)}
+/* v5.2.2: Safari (every iPhone/iPad browser) showed only the near half of the board. It depth-sorts
+   the tilted board against the sea canvas, so the half tilted behind the page plane (z<0) vanished.
+   --lift moves the whole board in front of that plane (|z| of the board is at most ~30cqw per zoom).
+   Perspective P+lift and the outer scale P/(P+lift) put every point exactly where it was before. */
+.sea .board{
+ --lift:calc(36cqw * var(--board-zoom,1));
+ transform:translate(-50%,-50%) scale(calc(185 / (185 + 36 * var(--board-zoom,1)))) perspective(calc(185cqw + var(--lift)))
+  translateZ(var(--lift)) rotateX(44deg) rotateZ(45deg) scale(var(--board-zoom,1))
+}
+/* Keep the corner buttons in front of the lifted board in Safari's depth sort. No visual change elsewhere. */
+.sea-controls{transform:translateZ(1000cqw)}
+/* v5.2.4: on wide screens the header buttons sit level with the last credit line (助理2)
+   instead of the middle of the credit block. The margin centres a 34px button on that 1.4em line. */
+@media(min-width:761px){
+ .mast-inner > .help-tools{align-items:flex-end}
+ .mast-inner > .help-tools > #guide-credit{margin-bottom:calc(17px - .7em)}
+}
+</style><style>
 #planner-language[hidden]{display:none!important}
 .locale-menu{position:relative;margin:0;color:white}
 .locale-menu summary,.nav-actions>.locale-menu>summary{display:flex;align-items:center;gap:6px;box-sizing:border-box;height:44px;width:max-content;max-width:100%;padding:0 10px;border:1px solid #9bb4bd;border-radius:8px;cursor:pointer;font:600 14px system-ui;background:#183b4b;color:white;list-style:none}
@@ -342,14 +369,50 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 .sonar-title span:first-child{font-size:.63em;font-weight:650}
 [dir="rtl"] .mast-inner > .help-tools{direction:rtl}
 </style>
+<style>
+/* v5.1.1: the percentage switch shares the notice line above the board. */
+#modes{display:none}
+.notice-row{display:flex;align-items:center;gap:6px 12px;margin:8px 0}
+.notice-row .note{flex:1 1 auto;min-width:0;margin:0}
+.notice-row .odds-control{flex:none;margin-inline-start:auto;white-space:nowrap;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#f6f9f7;color:var(--ink);font-weight:650;user-select:none;-webkit-user-select:none}
+.notice-row .odds-control:hover{background:#e8f3ec}
+.notice-row .odds-control:has(input:focus-visible){outline:3px solid #167e78;outline-offset:2px}
+.notice-row .odds-control input:focus-visible{outline:none}
+@media(max-width:450px){.notice-row{gap:6px 8px}.notice-row .odds-control{padding:5px 8px;font-size:12px}}
+
+/* v5.1.1: invalid-board warning. */
+#invalid-dialog{padding:0;border:0;border-radius:16px;background:#fffdf9;color:var(--ink);width:min(470px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;box-shadow:0 24px 80px #2a090680}
+#invalid-dialog::backdrop{background:rgba(26,10,8,.66)}
+.invalid-head{display:flex;align-items:center;gap:12px;padding:18px 20px 14px;background:#b3261e;color:#fff}
+.invalid-icon{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;color:#b3261e;font:800 25px/1 system-ui,sans-serif}
+.invalid-head h2{font-size:19px;line-height:1.3}
+.invalid-body{padding:16px 20px 4px}
+.invalid-body p{font-size:14px;line-height:1.65;margin:0}
+.invalid-rule{margin:12px 0;padding:12px 14px;border:2px solid #d9452f;border-radius:12px;background:#fff1ec}
+.invalid-rule p{color:#8a1c12}
+.invalid-rule p:first-child{font-size:15.5px;font-weight:800}
+.invalid-rule p+p{margin-top:4px;font-weight:700}
+.invalid-terms{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:7px}
+.invalid-terms li{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.55}
+.invalid-tag{flex:none;min-width:52px;text-align:center;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:750}
+.invalid-tag.hit{background:#f6d6cb;color:#872f22}
+.invalid-tag.sunk{background:#28594e;color:#fff}
+.invalid-more{color:var(--muted)}
+.invalid-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:14px 20px 18px}
+.invalid-actions button{min-height:42px;padding:8px 14px}
+#invalid-close{background:#b3261e;border-color:#b3261e;color:#fff}
+#invalid-close:hover{background:#951d16}
+@media(max-width:450px){.invalid-actions button{flex:1 1 100%}.invalid-head{padding:15px 16px 12px}.invalid-body{padding:14px 16px 2px}.invalid-actions{padding:12px 16px 16px}}
+</style>
 <script defer src="./boom-stats.js"></script></head>
 <body>
 <header class="mast"><div class="mast-inner">
   <h1 class="sonar-title" dir="auto"><span>海岛奇兵</span><br><span>声呐小助手</span></h1>
   <div class="help-tools">
-    <span id="guide-credit">版本号：F4.4.6
+    <span id="guide-credit">版本号：F5.3.1
 作者：家恩宝贝
-助理：GPT-6.2 Astra</span>
+助理1：GPT-6.3 Astra
+助理2：Claude Opus 5.5</span>
     <button type="button" id="guide-open" aria-haspopup="dialog" aria-controls="guide-dialog">使用说明</button>
     <button type="button" id="faq-open" aria-haspopup="dialog" aria-controls="guide-dialog">常见问题</button>
     <a href="./contact.html" id="contact-link" class="contact-link" data-word="contact">联系我</a><select id="planner-language" hidden></select><details class="other-tools"><summary>其它工具</summary><a href="https://tatsu2026.github.io/boom-planner/">精英队长抽选规划器</a></details>
@@ -373,7 +436,6 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
   <section class="card play" aria-labelledby="board-title">
     <div class="topline"><div class="board-context"><h2 id="board-title">探索棋盘</h2><div class="stage-picker">
         <select id="stage-select" aria-label="海域预设"></select>
-        <button type="button" id="custom-stage" aria-pressed="false">自定义</button>
       </div></div><div class="actions">
       
       <button id="reset" type="button">清空</button><div class="history-actions"><button class="history-button" id="undo" type="button" aria-label="撤销" title="撤销（Ctrl+Z）" aria-keyshortcuts="Control+Z">↶</button><button class="history-button" id="redo" type="button" aria-label="恢复刚才撤销的操作" title="恢复刚才撤销的操作（Ctrl+Y）" aria-keyshortcuts="Control+Y">↷</button></div>
@@ -382,9 +444,11 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
       <button type="button" data-mode="water" aria-pressed="true">空水</button>
       <button type="button" data-mode="hit" aria-pressed="false">命中</button>
       <button type="button" data-mode="sunk" aria-pressed="false">击沉</button>
+    </div>
+    <div class="notice-row">
+      <p class="note" id="message" role="status"></p>
       <label class="odds-control"><input type="checkbox" id="show-odds" checked>显示百分比</label>
     </div>
-    <p class="note" id="message" role="status"></p>
     <div class="actions preview-actions" id="preview-actions" hidden>
       <button type="button" id="confirm-sunk">确认击沉</button>
       <button type="button" id="cancel-sunk">取消选取</button>
@@ -425,8 +489,27 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
   <div id="guide-content" tabindex="0"></div>
 
 </dialog>
-<script src="languages.js?v=F4.4.6"></script><script src="language.js?v=F4.4.6"></script><script>(() => {
-  const copy = {"zh":{"guide":"使用说明","faq":"常见问题","close":"关闭","credit":"版本号：F4.4.6\n作者：家恩宝贝\n助理：GPT-6.2 Astra","sections":[["选择当前海域",["海域预设","选择游戏里的关卡，助手会载入对应的海域边长和舰队，并清空棋盘。11~99号海域共用一套配置。选错关卡时可点撤销。"],["自定义","想改设置时点「自定义」，当前标记会保留。用 − / + 或直接输入数字，调整海域边长、潜艇数量和每艘的长度。每艘至少 2 格，舰队图标上的圆点表示长度。"]],["记录每一发的结果",["空水","鱼雷落在空格，选「空水」再点对应格。"],["命中","击中艇身、游戏仍未提示击沉时，逐格记录命中。"],["击沉","游戏提示击沉后，依次点艇身的两个不同端点。两端要在同一行或同一列。核对高亮范围后点「确认击沉」。预览时可改点终点，「取消选取」可重选起点。"],["取消标记","在空水或命中模式下，再点一次相同标记即可取消，也可以使用撤销。"]],["阅读棋盘和推荐",["棋盘缩放","手机双指缩放、电脑滚轮缩放，仅改变棋盘大小。海域和操作按钮保持不变。例如 B3 是 B 列、第 3 行。"],["图例","未知格显示命中率，金框标出并列最高的格子。小屏斜视会把百分比取整，可缩放棋盘查看。空水包括手动记录的落空位置，以及已击沉艇周围自动排除的格子。"],["推荐探索","棋盘下方列出最高概率的坐标和计算状态。并列时可任选一个，发射后按游戏结果更新标记。"],["显示百分比","勾选可查看命中率数字。关闭后可按颜色深浅比较各格，金框仍标出命中率最高的位置。"]],["修改记录或开始下一局",["已击沉","确认后会扣除一艘对应长度的潜艇。「修正」可重选终点，想换起点则先移除整条记录，再重新标记。"],["↶ / ↷","撤销上一步或恢复刚撤销的修改。也可按 Ctrl 或 ⌘ 加 Z 撤销，加 Shift 和 Z 恢复。Windows 上也可用 Ctrl+Y 恢复。"],["清空","清除本局的手动标记和击沉记录，保留舰队设置。误点后可立即撤销。"]],["保存进度",["自动保存","当前棋盘会自动保存在此浏览器中。"]],["留言与建议",["留言板","在页面底部填写昵称和留言，点「发表留言」。发表成功后，其他访问者也能看到你的昵称和内容。「刷新」可读取最新留言，「查看更多」可翻看较早的留言。"],["联系我","从页首打开「联系我」，填写建议。称呼和联系方式都可留空。点「发送建议」即可私下发给作者。"]]],"questions":[["一个格子的命中率是怎么算的？","助手把符合舰队设置及全部标记的完整布局视为等可能。假设 20 种合法布局中有 8 种在 B3 放有潜艇，那么 B3 的命中率是 40%。同长度潜艇互换只计一次。"],["「精确」「近似」和 0% 分别表示什么？","精确表示已枚举全部合法布局。海域较大、组合太多时会改用加权抽样。有效样本较少时，推荐可能波动，近似的 0% 只表示本次样本未在该格发现潜艇。"],["为什么已击沉潜艇周围自动标成空水？","计算规则要求潜艇间至少隔一格，包括对角方向。确认击沉后，相邻一圈会自动排除。若位置有误，可在「已击沉」列表修正或移除对应记录。"],["为什么「确认击沉」点不了？","检查两个端点是否不同且同行或同列，所选长度是否与一艘剩余潜艇相符。艇身不能穿过已标记的空水，也不能贴着另一艘已击沉潜艇。棋盘上方会提示冲突原因。"],["显示「当前没有合法布局」或「暂未获得可用估算」怎么办？","没有合法布局时，先核对开局舰队，再检查空水、命中和击沉范围。每艘未击沉的潜艇至少要留一格未命中。暂未获得估算则表示抽样未找到完整布局，补充真实线索后会重新计算。"],["会连接游戏账号或自动发射鱼雷吗？","你在游戏内发射鱼雷，再把结果手动记在助手里。助手只在本机计算，不需要登录账号、读取游戏画面或安装插件。"],["想让作者私下回复，在哪里留联系方式？","打开「联系我」，在联系方式栏填入你希望作者使用的联系方式。给作者的建议和联系方式仅随表单私下提交。页面底部的留言板对所有访问者公开。"]]}};
+<dialog id="invalid-dialog" aria-labelledby="invalid-title" aria-describedby="invalid-summary">
+  <div class="invalid-head"><span class="invalid-icon" aria-hidden="true">!</span><h2 id="invalid-title">当前棋盘不符合游戏规则</h2></div>
+  <div class="invalid-body">
+    <p id="invalid-summary">找不到任何符合规则的潜艇布局，因此无法计算命中概率。请检查后重新输入。</p>
+    <div class="invalid-rule">
+      <p>游戏提示潜艇被击沉时，必须使用「击沉」按钮标记整艘潜艇。</p>
+      <p>不能用多个「命中」代替「击沉」。</p>
+    </div>
+    <ul class="invalid-terms">
+      <li><span class="invalid-tag hit">命中</span><span>打中潜艇，但游戏还没有提示击沉。</span></li>
+      <li><span class="invalid-tag sunk">击沉</span><span>游戏已提示击沉：选择「击沉」，点艇身两端，再点「确认击沉」。</span></li>
+    </ul>
+    <p class="invalid-more">也请检查空水是否点错格子，以及开局舰队是否与游戏一致。</p>
+  </div>
+  <div class="invalid-actions">
+    <button type="button" id="invalid-sunk">切换到击沉</button>
+    <button type="button" id="invalid-close" autofocus><span class="invalid-revert">我知道了，撤回这一步</span><span class="invalid-plain" hidden>我知道了，返回修正</span></button>
+  </div>
+</dialog>
+<script src="languages.js?v=F5.3.1"></script><script src="language.js?v=F5.3.1"></script><script>(() => {
+  const copy = {"zh":{"guide":"使用说明","faq":"常见问题","close":"关闭","credit":"版本号：F5.3.1\n作者：家恩宝贝\n助理1：GPT-6.3 Astra\n助理2：Claude Opus 5.5","sections":[["选择当前海域",["海域预设","选择游戏里的关卡，助手会载入对应的海域边长和舰队，并清空棋盘。11~99号海域共用一套配置。选错关卡时可点撤销。"]],["记录每一发的结果",["空水","鱼雷落在空格，选「空水」再点对应格。"],["命中","击中艇身、游戏仍未提示击沉时，逐格记录命中。"],["击沉","游戏提示击沉后，依次点艇身的两个不同端点。两端要在同一行或同一列。核对高亮范围后点「确认击沉」。预览时可改点终点，「取消选取」可重选起点。"],["取消标记","在空水或命中模式下，再点一次相同标记即可取消，也可以使用撤销。"]],["阅读棋盘和推荐",["棋盘缩放","手机双指缩放、电脑滚轮缩放，仅改变棋盘大小。海域和操作按钮保持不变。例如 B3 是 B 列、第 3 行。"],["图例","未知格显示命中率（四舍五入取整），金框标出所有并列最高的格子。空水包括手动记录的落空位置，以及已击沉艇周围自动排除的格子。"],["推荐探索","棋盘下方列出最高概率的坐标和计算状态。并列时可任选一个，发射后按游戏结果更新标记。"],["显示百分比","勾选可查看命中率数字。关闭后可按颜色深浅比较各格，金框仍标出命中率最高的位置。"]],["修改记录或开始下一局",["已击沉","确认后会扣除一艘对应长度的潜艇。「修正」可重选终点，想换起点则先移除整条记录，再重新标记。"],["↶ / ↷","撤销上一步或恢复刚撤销的修改。也可按 Ctrl 或 ⌘ 加 Z 撤销，加 Shift 和 Z 恢复。Windows 上也可用 Ctrl+Y 恢复。"],["清空","清除本局的手动标记和击沉记录，保留舰队设置。误点后可立即撤销。"]],["保存进度",["自动保存","当前棋盘会自动保存在此浏览器中。"]],["留言与建议",["留言板","在页面底部填写昵称和留言，点「发表留言」。发表成功后，其他访问者也能看到你的昵称和内容。「刷新」可读取最新留言，「查看更多」可翻看较早的留言。"],["联系我","从页首打开「联系我」，填写建议。称呼和联系方式都可留空。点「发送建议」即可私下发给作者。"]]],"questions":[["一个格子的命中率是怎么算的？","助手把符合舰队设置及全部标记的完整布局视为等可能。假设 20 种合法布局中有 8 种在 B3 放有潜艇，那么 B3 的命中率是 40%。同长度潜艇互换只计一次。"],["「精确」「近似」和 0% 分别表示什么？","精确表示已枚举全部合法布局。海域较大、组合太多时会改用加权抽样。有效样本较少时，推荐可能波动，近似的 0% 只表示本次样本未在该格发现潜艇。"],["为什么已击沉潜艇周围自动标成空水？","计算规则要求潜艇间至少隔一格，包括对角方向。确认击沉后，相邻一圈会自动排除。若位置有误，可在「已击沉」列表修正或移除对应记录。"],["为什么「确认击沉」点不了？","检查两个端点是否不同且同行或同列，所选长度是否与一艘剩余潜艇相符。艇身不能穿过已标记的空水，也不能贴着另一艘已击沉潜艇。棋盘上方会提示冲突原因。"],["显示「当前没有合法布局」或「暂未获得可用估算」怎么办？","没有合法布局时，先核对开局舰队，再检查空水、命中和击沉范围。每艘未击沉的潜艇至少要留一格未命中。暂未获得估算则表示抽样未找到完整布局，补充真实线索后会重新计算。"],["会连接游戏账号或自动发射鱼雷吗？","你在游戏内发射鱼雷，再把结果手动记在助手里。助手只在本机计算，不需要登录账号、读取游戏画面或安装插件。"],["想让作者私下回复，在哪里留联系方式？","打开「联系我」，在联系方式栏填入你希望作者使用的联系方式。给作者的建议和联系方式仅随表单私下提交。页面底部的留言板对所有访问者公开。"]]}};
   const dialog = document.getElementById("guide-dialog");
   const content = document.getElementById("guide-content");
   const title = document.getElementById("guide-title");
@@ -500,7 +583,26 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 <script>
 "use strict";
 
+// v5.2.4: sampling draws from a random stream seeded by the board itself, so the same board
+// always gets the same estimate (toggling a mark off and on used to change every percentage).
+function boardKey({rows, cols, lengths, marks, sunk}) {
+  const cells = Object.keys(marks).map(Number).sort((a, b) => a - b).map(i => i + marks[i][0]);
+  const wrecks = sunk.map(boat => boat.cells.join("-")).sort();
+  return [rows, cols, lengths.join("."), cells.join(","), wrecks.join("|")].join("/");
+}
+function seededRandom(text) {
+  let seed = 2166136261;
+  for (let i = 0; i < text.length; i++) seed = Math.imul(seed ^ text.charCodeAt(i), 16777619);
+  return () => {
+    seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
 function solve(state, limits = { nodes: 85000, exactMs: 400, sampleMs: 900, attempts: 22000 }) {
+  const random = limits.seed === undefined ? Math.random : seededRandom(limits.seed);
   const {rows, cols, marks, sunk} = state;
   const size = rows * cols;
   const bits = Array.from({length:size}, (_, index) => 1n << BigInt(index));
@@ -554,7 +656,7 @@ function solve(state, limits = { nodes: 85000, exactMs: 400, sampleMs: 900, atte
   }
   function result(kind, attempts) {
     return {kind, count, attempts, effective:sum ? Math.round(sum * sum / squareSum) : 0,
-      p:totals.map(value => sum ? value / sum : 0)};
+      weight:sum, squareWeight:squareSum, p:totals.map(value => sum ? value / sum : 0)};
   }
   const exactUntil = performance.now() + limits.exactMs;
   let nodes = 0, interrupted = false;
@@ -596,7 +698,7 @@ function solve(state, limits = { nodes: 85000, exactMs: 400, sampleMs: 900, atte
       for (let i=start; i<options.length; i++) {
         const option = options[i];
         if ((option.mask & occupied) || ((uncovered & ~option.mask) & ~cover[depth+1])) continue;
-        if (Math.random() * ++choices < 1) selected = i;
+        if (random() * ++choices < 1) selected = i;
       }
       if (selected < 0) break;
       const option = options[selected];
@@ -617,6 +719,252 @@ function neighbors(index, rows, cols) {
     for (let c=Math.max(0,col-1); c<=Math.min(cols-1,col+1); c++) result.push(r*cols+c);
   }
   return result;
+}
+
+// v5.1.1 exact row-by-row count of every legal layout (transfer-matrix DP).
+// Returns null when the board is too large for the given budget.
+function exactSolve(state, limits = { states: 600000, ms: 4000 }) {
+  const {rows, cols, marks, sunk} = state;
+  const size = rows * cols;
+  const deadline = performance.now() + limits.ms;
+  const zero = () => Array(size).fill(0);
+  const remaining = state.lengths.slice();
+  const blockedRow = Array(rows).fill(0), hitRow = Array(rows).fill(0);
+  const sunkCells = new Set();
+  for (const boat of sunk) {
+    const at = remaining.indexOf(boat.cells.length);
+    if (at >= 0) remaining.splice(at, 1);
+    for (const index of boat.cells) {
+      sunkCells.add(index);
+      for (const near of neighbors(index, rows, cols)) blockedRow[Math.floor(near / cols)] |= 1 << (near % cols);
+    }
+  }
+  for (const [key, mark] of Object.entries(marks)) {
+    const index = Number(key), bit = 1 << (index % cols), r = Math.floor(index / cols);
+    if (mark === "water") blockedRow[r] |= bit;
+    else if (mark === "hit" && !sunkCells.has(index)) hitRow[r] |= bit;
+  }
+  if (hitRow.some((hits, r) => hits & blockedRow[r])) return {kind:"exact", count:0, p:zero()};
+
+  // Remaining fleet as mixed-radix counters, one digit per distinct length.
+  const kinds = [...new Set(remaining)].sort((a, b) => a - b);
+  const amount = kinds.map(length => remaining.filter(x => x === length).length);
+  const radix = [];
+  let fleetStates = 1;
+  for (const n of amount) { radix.push(fleetStates); fleetStates *= n + 1; }
+  const kindOf = new Map(kinds.map((length, j) => [length, j]));
+  const spend = (f, length) => {
+    const j = kindOf.get(length);
+    return j !== undefined && Math.floor(f / radix[j]) % (amount[j] + 1) ? f - radix[j] : -1;
+  };
+  const maxLength = kinds.length ? kinds[kinds.length - 1] : 1;
+  // Per fleet state: ships left and the longest one left, for pruning open runs.
+  const shipsLeft = new Int32Array(fleetStates), longestLeft = new Int32Array(fleetStates);
+  for (let f = 0; f < fleetStates; f++) {
+    for (let j = 0; j < kinds.length; j++) {
+      const n = Math.floor(f / radix[j]) % (amount[j] + 1);
+      shipsLeft[f] += n;
+      if (n) longestLeft[f] = kinds[j];
+    }
+  }
+
+  // Row shapes: isolated cells continue vertical ships, longer runs are horizontal ships.
+  const shapes = 1 << cols;
+  const singles = new Int32Array(shapes), runsOf = new Array(shapes);
+  for (let m = 0; m < shapes; m++) {
+    let single = 0, ok = true;
+    const runs = [];
+    for (let c = 0; c < cols;) {
+      if (!(m >> c & 1)) { c++; continue; }
+      const start = c;
+      while (c < cols && (m >> c & 1)) c++;
+      const length = c - start;
+      if (length === 1) single |= 1 << start;
+      else if (kindOf.has(length)) runs.push([((1 << length) - 1) << start, length]);
+      else ok = false;
+    }
+    singles[m] = single;
+    runsOf[m] = ok ? runs : null;
+  }
+  const rowShapes = [];
+  for (let r = 0; r < rows; r++) {
+    const list = [];
+    for (let m = 0; m < shapes; m++) {
+      const runs = runsOf[m];
+      if (!runs || (m & blockedRow[r]) || (m & hitRow[r]) !== hitRow[r]) continue;
+      // A ship whose every cell is a hit would already be sunk.
+      if (runs.some(([mask]) => !(mask & ~hitRow[r]))) continue;
+      list.push(m);
+    }
+    rowShapes.push(list);
+  }
+  rowShapes.push([0]);
+  const nextCache = rowShapes.map(() => new Map());
+  function options(r, p) {
+    let list = nextCache[r].get(p);
+    if (!list) {
+      const touching = (p << 1) | (p >> 1);
+      list = rowShapes[r].filter(m => !(m & touching));
+      nextCache[r].set(p, list);
+    }
+    return list;
+  }
+
+  // State: previous row shape, open vertical runs (length and "all hits" flag), unused fleet.
+  const base = 2 * maxLength;
+  const numeric = Math.pow(base, Math.ceil(cols / 2)) * shapes * fleetStates < Number.MAX_SAFE_INTEGER;
+  const keyOf = numeric ? (p, code, f) => (code * shapes + p) * fleetStates + f : (p, code, f) => code + ":" + p + ":" + f;
+  const lengths = new Int32Array(cols), allHit = new Int32Array(cols);
+  function step(r, p, code, f, visit) {
+    const open = singles[p];
+    for (let v = open; v; v &= v - 1) {
+      const c = 31 - Math.clz32(v & -v), x = code % base;
+      code = (code - x) / base;
+      lengths[c] = (x >> 1) + 1;
+      allHit[c] = x & 1;
+    }
+    const hits = r < rows ? hitRow[r] : 0;
+    next: for (const m of options(r, p)) {
+      let g = f;
+      for (const run of runsOf[m]) if ((g = spend(g, run[1])) < 0) continue next;
+      for (let v = open & ~m; v; v &= v - 1) {
+        const c = 31 - Math.clz32(v & -v);
+        if (lengths[c] < 2 || allHit[c] || (g = spend(g, lengths[c])) < 0) continue next;
+      }
+      if (r === rows && g) continue;
+      const longest = longestLeft[g];
+      let nextCode = 0, scale = 1, runs = 0;
+      for (let v = singles[m]; v; v &= v - 1) {
+        const c = 31 - Math.clz32(v & -v), hit = hits >> c & 1;
+        const continued = open >> c & 1;
+        const length = continued ? lengths[c] + 1 : 1;
+        if (length > longest || ++runs > shipsLeft[g] || length + rows - 1 - r < 2) continue next;
+        nextCode += ((length - 1) * 2 + (continued ? allHit[c] & hit : hit)) * scale;
+        scale *= base;
+      }
+      visit(m, nextCode, g);
+    }
+  }
+
+  // v5.2.4: finished layers are kept compact (typed arrays, no lookup map); the backward pass
+  // rebuilds one layer's lookup at a time. That cuts memory per state about threefold, so far
+  // more mid-game boards fit the budget and get exact odds instead of a sampled estimate.
+  const compact = (rowsOf, index) => numeric
+    ? {p:Int32Array.from(rowsOf.p), code:Float64Array.from(rowsOf.code), f:Int32Array.from(rowsOf.f),
+       n:Float64Array.from(rowsOf.n), keys:Float64Array.from(index.keys())}
+    : {...rowsOf, keys:[...index.keys()]};
+  const layers = [{p:[0], code:[0], f:[fleetStates - 1], n:[1], keys:[keyOf(0, 0, fleetStates - 1)]}];
+  let total = 0, work = 0;
+  for (let r = 0; r <= rows; r++) {
+    const layer = layers[r], next = {p:[], code:[], f:[], n:[]}, index = new Map();
+    for (let s = 0; s < layer.p.length; s++) {
+      const num = layer.n[s];
+      step(r, layer.p[s], layer.code[s], layer.f[s], (m, code, g) => {
+        const key = keyOf(m, code, g);
+        let t = index.get(key);
+        if (t === undefined) {
+          t = next.p.length;
+          index.set(key, t);
+          next.p.push(m); next.code.push(code); next.f.push(g); next.n.push(0);
+        }
+        next.n[t] += num;
+      });
+      if ((++work & 255) === 0 && performance.now() > deadline) return null;
+    }
+    total += next.p.length;
+    if (total > limits.states) return null;
+    layers.push(compact(next, index));
+  }
+
+  let back = new Float64Array(layers[rows + 1].p.length).fill(1);
+  const totals = zero();
+  for (let r = rows; r >= 0; r--) {
+    const layer = layers[r], lookup = new Map(), earlier = new Float64Array(layer.p.length);
+    layers[r + 1].keys.forEach((key, t) => lookup.set(key, t));
+    layers[r + 1] = null;
+    const weight = new Map();
+    for (let s = 0; s < layer.p.length; s++) {
+      const num = layer.n[s];
+      let sum = 0;
+      step(r, layer.p[s], layer.code[s], layer.f[s], (m, code, g) => {
+        const b = back[lookup.get(keyOf(m, code, g))];
+        if (!b) return;
+        sum += b;
+        if (m) weight.set(m, (weight.get(m) || 0) + b * num);
+      });
+      earlier[s] = sum;
+      if ((++work & 255) === 0 && performance.now() > deadline) return null;
+    }
+    if (r < rows) for (const [m, w] of weight) for (let v = m; v; v &= v - 1) totals[r * cols + 31 - Math.clz32(v & -v)] += w;
+    back = earlier;
+  }
+  const count = back[0];
+  return {kind:"exact", count, p:totals.map(value => count ? value / count : 0)};
+}
+
+// v5.1.1: average sampled odds over the board symmetries (rotations and mirrors) that keep
+// every mark and wreck in place. Cells that are equivalent by symmetry get equal odds.
+function symmetricOdds({rows, cols, marks, sunk}, p) {
+  const labels = p.map((_, i) => marks[i] || "");
+  for (const boat of sunk) for (const i of boat.cells) labels[i] = "sunk";
+  const maps = [];
+  for (const swap of rows === cols ? [false, true] : [false]) {
+    for (const flipY of [false, true]) for (const flipX of [false, true]) {
+      const map = p.map((_, i) => {
+        let y = Math.floor(i / cols), x = i % cols;
+        if (swap) [x, y] = [y, x];
+        return (flipY ? rows - 1 - y : y) * cols + (flipX ? cols - 1 - x : x);
+      });
+      if (map.every((j, i) => labels[j] === labels[i])) maps.push(map);
+    }
+  }
+  if (maps.length < 2) return p;
+  const out = [];
+  for (let i = 0; i < p.length; i++) {
+    if (out[i] !== undefined) continue;
+    const orbit = new Set(maps.map(map => map[i]));
+    let sum = 0;
+    for (const j of orbit) sum += p[j];
+    for (const j of orbit) out[j] = sum / orbit.size;
+  }
+  return out;
+}
+
+// Quick answer: the original enumeration, or symmetry-corrected sampling when it runs out of time.
+function approximate(state, limits) {
+  const result = solve(state, limits);
+  if (result.kind === "approx" && result.count) result.p = symmetricOdds(state, result.p);
+  return result;
+}
+
+// v5.1.1: keep sampling for a few more rounds and pool every batch, so estimates on big
+// boards tighten while the exact count runs. post({result, more}) after each round.
+// v5.2.4: every round is bounded by work, not by the clock, and seeded by the board, so the
+// result does not depend on device speed or on chance.
+function estimate(state, post, rounds = 4) {
+  const key = boardKey(state);
+  const first = solve(state, {nodes:85000, exactMs:Infinity, sampleMs:Infinity, attempts:22000, seed:key + "#0"});
+  if (first.kind !== "approx") return post({result:first, more:false});
+  let pooled = first;
+  for (let round = 1; ; round++) {
+    const shown = {...pooled};
+    if (shown.count) shown.p = symmetricOdds(state, shown.p);
+    if (round >= rounds) return post({result:shown, more:false});
+    post({result:shown, more:true});
+    const next = solve(state, {nodes:0, exactMs:0, sampleMs:Infinity, attempts:22000, seed:key + "#" + round});
+    const weight = pooled.weight + next.weight, squareWeight = pooled.squareWeight + next.squareWeight;
+    pooled = {...pooled, count:pooled.count + next.count, attempts:pooled.attempts + next.attempts,
+      weight, squareWeight, effective:weight ? Math.round(weight * weight / squareWeight) : 0,
+      p:weight ? pooled.p.map((value, i) => (value * pooled.weight + next.p[i] * next.weight) / weight) : pooled.p};
+  }
+}
+
+// v5.1.1: exact opening odds for every preset fleet, computed with exactSolve.
+const OPENINGS = {"3,3":{"count":6,"totals":[2,2,2,2,2,2,2,2,2]},"4,2,2":{"count":98,"totals":[24,28,28,24,28,18,18,28,28,18,18,28,24,28,28,24]},"5,2,2,3":{"count":1956,"totals":[578,625,692,625,578,625,384,411,384,625,692,411,432,411,692,625,384,411,384,625,578,625,692,625,578]},"6,2,3,4":{"count":11520,"totals":[2592,2978,3833,3833,2978,2592,2978,2062,2428,2428,2062,2978,3833,2428,2788,2788,2428,3833,3833,2428,2788,2788,2428,3833,2978,2062,2428,2428,2062,2978,2592,2978,3833,3833,2978,2592]},"7,2,3,3,4":{"count":400880,"totals":[89722,101680,126140,129962,126140,101680,89722,101680,73586,83249,76618,83249,73586,101680,126140,83249,98520,91682,98520,83249,126140,129962,76618,91682,81648,91682,76618,129962,126140,83249,98520,91682,98520,83249,126140,101680,73586,83249,76618,83249,73586,101680,89722,101680,126140,129962,126140,101680,89722]},"8,2,2,3,3,5":{"count":25270816,"totals":[5553742,6273782,7399286,7825505,7825505,7399286,6273782,5553742,6273782,4568484,4880446,4799699,4799699,4880446,4568484,6273782,7399286,4880446,5522634,5580192,5580192,5522634,4880446,7399286,7825505,4799699,5580192,5602880,5602880,5580192,4799699,7825505,7825505,4799699,5580192,5602880,5602880,5580192,4799699,7825505,7399286,4880446,5522634,5580192,5580192,5522634,4880446,7399286,6273782,4568484,4880446,4799699,4799699,4880446,4568484,6273782,5553742,6273782,7399286,7825505,7825505,7399286,6273782,5553742]},"9,2,2,3,3,4,5":{"count":3328405628,"totals":[728536072,815325860,984596883,1011679560,1073623344,1011679560,984596883,815325860,728536072,815325860,587213526,657896170,594018901,612821694,594018901,657896170,587213526,815325860,984596883,657896170,794439998,747246994,780916901,747246994,794439998,657896170,984596883,1011679560,594018901,747246994,691779936,728175046,691779936,747246994,594018901,1011679560,1073623344,612821694,780916901,728175046,763565920,728175046,780916901,612821694,1073623344,1011679560,594018901,747246994,691779936,728175046,691779936,747246994,594018901,1011679560,984596883,657896170,794439998,747246994,780916901,747246994,794439998,657896170,984596883,815325860,587213526,657896170,594018901,612821694,594018901,657896170,587213526,815325860,728536072,815325860,984596883,1011679560,1073623344,1011679560,984596883,815325860,728536072]},"10,2,2,3,3,4,4,5":{"count":359461539224,"totals":[75838388074,85166250625,104166900797,109157393157,107650429743,107650429743,109157393157,104166900797,85166250625,75838388074,85166250625,62335762430,70665528050,65758926661,61982271174,61982271174,65758926661,70665528050,62335762430,85166250625,104166900797,70665528050,85526132824,82460293170,80854656717,80854656717,82460293170,85526132824,70665528050,104166900797,109157393157,65758926661,82460293170,77722357732,76612431990,76612431990,77722357732,82460293170,65758926661,109157393157,107650429743,61982271174,80854656717,76612431990,76531045310,76531045310,76612431990,80854656717,61982271174,107650429743,107650429743,61982271174,80854656717,76612431990,76531045310,76531045310,76612431990,80854656717,61982271174,107650429743,109157393157,65758926661,82460293170,77722357732,76612431990,76612431990,77722357732,82460293170,65758926661,109157393157,104166900797,70665528050,85526132824,82460293170,80854656717,80854656717,82460293170,85526132824,70665528050,104166900797,85166250625,62335762430,70665528050,65758926661,61982271174,61982271174,65758926661,70665528050,62335762430,85166250625,75838388074,85166250625,104166900797,109157393157,107650429743,107650429743,109157393157,104166900797,85166250625,75838388074]},"10,2,3,3,4,4,5":{"count":20886349672,"totals":[3549202276,4181745700,5258112199,5618902543,5598576525,5598576525,5618902543,5258112199,4181745700,3549202276,4181745700,3409600894,3899658059,3734328888,3543936442,3543936442,3734328888,3899658059,3409600894,4181745700,5258112199,3899658059,4585637738,4461375857,4349529873,4349529873,4461375857,4585637738,3899658059,5258112199,5618902543,3734328888,4461375857,4273086628,4191156895,4191156895,4273086628,4461375857,3734328888,5618902543,5598576525,3543936442,4349529873,4191156895,4161162280,4161162280,4191156895,4349529873,3543936442,5598576525,5598576525,3543936442,4349529873,4191156895,4161162280,4161162280,4191156895,4349529873,3543936442,5598576525,5618902543,3734328888,4461375857,4273086628,4191156895,4191156895,4273086628,4461375857,3734328888,5618902543,5258112199,3899658059,4585637738,4461375857,4349529873,4349529873,4461375857,4585637738,3899658059,5258112199,4181745700,3409600894,3899658059,3734328888,3543936442,3543936442,3734328888,3899658059,3409600894,4181745700,3549202276,4181745700,5258112199,5618902543,5598576525,5598576525,5618902543,5258112199,4181745700,3549202276]},"10,2,2,3,4,4,5":{"count":32111473656,"totals":[5167884316,6169707669,7393516602,8177474858,8154122406,8154122406,8177474858,7393516602,6169707669,5167884316,6169707669,5198667318,5657950508,5706309307,5382718484,5382718484,5706309307,5657950508,5198667318,6169707669,7393516602,5657950508,6332741924,6465328128,6213697157,6213697157,6465328128,6332741924,5657950508,7393516602,8177474858,5706309307,6465328128,6537745032,6291788735,6291788735,6537745032,6465328128,5706309307,8177474858,8154122406,5382718484,6213697157,6291788735,6095101982,6095101982,6291788735,6213697157,5382718484,8154122406,8154122406,5382718484,6213697157,6291788735,6095101982,6095101982,6291788735,6213697157,5382718484,8154122406,8177474858,5706309307,6465328128,6537745032,6291788735,6291788735,6537745032,6465328128,5706309307,8177474858,7393516602,5657950508,6332741924,6465328128,6213697157,6213697157,6465328128,6332741924,5657950508,7393516602,6169707669,5198667318,5657950508,5706309307,5382718484,5382718484,5706309307,5657950508,5198667318,6169707669,5167884316,6169707669,7393516602,8177474858,8154122406,8154122406,8177474858,7393516602,6169707669,5167884316]},"10,2,2,3,4,5":{"count":2731237000,"totals":[307427516,392863307,459967333,504442803,522697957,522697957,504442803,459967333,392863307,307427516,392863307,383479270,407351453,418826835,415766542,415766542,418826835,407351453,383479270,392863307,459967333,407351453,429660376,441648477,437816015,437816015,441648477,429660376,407351453,459967333,504442803,418826835,441648477,453823836,450214110,450214110,453823836,441648477,418826835,504442803,522697957,415766542,437816015,450214110,447367338,447367338,450214110,437816015,415766542,522697957,522697957,415766542,437816015,450214110,447367338,447367338,450214110,437816015,415766542,522697957,504442803,418826835,441648477,453823836,450214110,450214110,453823836,441648477,418826835,504442803,459967333,407351453,429660376,441648477,437816015,437816015,441648477,429660376,407351453,459967333,392863307,383479270,407351453,418826835,415766542,415766542,418826835,407351453,383479270,392863307,307427516,392863307,459967333,504442803,522697957,522697957,504442803,459967333,392863307,307427516]}};
+function openingOdds({rows, cols, lengths, marks, sunk}) {
+  if (rows !== cols || sunk.length || Object.keys(marks).length) return null;
+  const entry = OPENINGS[[rows, ...lengths.slice().sort((a, b) => a - b)].join(",")];
+  return entry ? {kind:"exact", count:entry.count, p:entry.totals.map(value => value / entry.count)} : null;
 }
 
 function segment(a, b, cols) {
@@ -702,11 +1050,15 @@ function validate(data) {
   if ([...ring].some(index => marks[index] === "hit")) bad("击沉潜艇周围一圈还有命中标记，请先核对。");
   const validated = {rows,cols,spacing:true,lengths:data.lengths.slice(),marks,sunk};
   if (rows !== cols) resize(validated,Math.max(rows,cols));
-  // Older progress and manually adjusted fleets remain editable as custom boards.
-  const preset = integer(data.stage,1,stagePresets.length-1) ? stagePresets[data.stage] : null;
-  validated.stage = preset && preset[0] === rows && rows === cols &&
-    preset[1].length === validated.lengths.length && preset[1].every((length,i)=>length === validated.lengths[i])
-    ? data.stage : 0;
+  // v5.2.3: custom boards are gone. Keep the saved stage if it still fits; otherwise adopt the preset
+  // with the same size and fleet. Stage 0 means no preset fits, and the loader starts a fresh board.
+  const fits = stage => {
+    const preset = integer(stage,1,stagePresets.length-1) ? stagePresets[stage] : null;
+    return preset && preset[0] === rows && rows === cols &&
+      preset[1].length === validated.lengths.length && preset[1].every((length,i)=>length === validated.lengths[i]);
+  };
+  validated.stage = fits(data.stage) ? data.stage : stagePresets.findIndex((_,stage) => fits(stage));
+  if (validated.stage < 0) validated.stage = 0;
   return validated;
 }
 
@@ -714,12 +1066,15 @@ let state = copy(defaults), saveWarning = "";
 try {
   const saved = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
   if (saved) state = validate(JSON.parse(saved).state);
+  if (!state.stage) state = copy(defaults);
 } catch (error) {
   saveWarning = error.message === "舰队中有单格潜艇。请在旧版将长度改为至少 2 格。"
     ? "旧进度含单格潜艇。无法载入。" : "无法读取上次的自动保存。";
 }
-let previous = [], future = [], mode = "water", draft = null, answer = null;
-let worker = null, timer, revision = 0;
+// v5.3.1: lastStep is how the board last changed ("edit", "undo" or "redo"), so the invalid-board
+// warning can take back exactly the step that broke the board.
+let previous = [], future = [], lastStep = null, mode = "water", draft = null, answer = null;
+let workers = [], timer, revision = 0;
 let view = "sea";
 let surfacing = null;
 function setView() { view = "sea"; $("board-scroll").classList.add("sea"); }
@@ -768,6 +1123,7 @@ function commit(next) {
   if (previous.length > 120) previous.shift();
   future = [];
   state = next;
+  lastStep = "edit";
   refresh();
   return true;
 }
@@ -880,7 +1236,6 @@ function renderStageSelector() {
     return option;
   }));
   select.value = String(state.stage);
-  $("custom-stage").setAttribute("aria-pressed",String(!state.stage));
   $("fleet-entry-help").hidden = Boolean(state.stage);
   $("show-odds").checked = showOdds;
 }
@@ -897,13 +1252,6 @@ $("stage-select").onchange = event => {
   if (integer(stage,1,stagePresets.length-1) && stage !== state.stage && commit(startingBoard(stage))) {
     showMessage(() => tr("已切换到{stage}。可撤销以恢复上一局。",{stage:stageName(stage)}));
   }
-};
-$("custom-stage").onclick = () => {
-  if (state.stage && edit(next => { next.stage = 0; })) {
-    showMessage("可在「海域与舰队」调整当前配置。");
-  }
-  const size = $("dimensions").querySelector("input");
-  size?.focus();
 };
 
 function renderSettings() {
@@ -972,11 +1320,14 @@ function renderSettings() {
 
 const letter = col => String.fromCharCode(65+col);
 const coord = index => letter(index%state.cols)+(Math.floor(index/state.cols)+1);
+// v5.1.1: whole percents on screen; ranking still uses full precision.
 function percent(p) {
-  if (p === 0 || p === 1) return Math.round(p*100)+"%";
-  if (p < .001) return "<0.1%";
-  if (p > .999) return ">99.9%";
-  return Number((p*100).toFixed(1))+"%";
+  if (p <= 0) return "0%";
+  if (p >= 1) return "100%";
+  const rounded = Math.round(p*100);
+  if (rounded < 1) return "<1%";
+  if (rounded > 99) return ">99%";
+  return rounded+"%";
 }
 
 
@@ -1004,7 +1355,9 @@ function renderBoard() {
   const unknown = Array.from({length:rows*cols},(_,i)=>i).filter(i => !marks[i] && !hulls.has(i) && !ring.has(i));
   const best = probabilities ? Math.max(0,...unknown.map(i=>probabilities[i])) : 0;
   const lowest = probabilities && unknown.length ? Math.min(...unknown.map(i=>probabilities[i])) : 0;
-  const bestCells = new Set(best > 0 ? unknown.filter(i=>Math.abs(probabilities[i]-best)<1e-12) : []);
+  // Every cell that shows the same whole percent as the top cell gets the gold frame.
+  const bestLabel = percent(best);
+  const bestCells = new Set(best > 0 ? unknown.filter(i=>percent(probabilities[i]) === bestLabel) : []);
   const fragments = document.createDocumentFragment();
   function axis(label) {
     fragments.append(Object.assign(document.createElement("span"),{className:"axis",textContent:label}));
@@ -1026,10 +1379,7 @@ function renderBoard() {
       const label = document.createElement("span");
       label.className = "cell-label";
       label.textContent = p === null || !showOdds ? tr(mark[0]) : percent(p);
-      if (showOdds && p !== null) {
-        const rounded = Math.round(p * 100);
-        label.dataset.shortOdds = p > 0 && rounded === 0 ? "<1%" : p < 1 && rounded === 100 ? ">99%" : rounded+"%";
-      }
+      if (showOdds && p !== null) label.dataset.shortOdds = percent(p);
       cell.append(label);
       if (kind === "hit") {
         const debris = document.createElement("span");
@@ -1104,7 +1454,7 @@ function renderBoard() {
   } else if (answer?.count) {
     status = tr("近似 · {n} 份有效样本 / {tries} 次尝试 · 加权有效样本约 {eff}",{
       n:formatNumber(answer.count), tries:formatNumber(answer.attempts), eff:formatNumber(answer.effective)
-    }) + (answer.effective < 100 ? tr(" · 样本较少") : "");
+    }) + (answer.effective < 100 ? tr(" · 样本较少") : "") + (answer.pending ? " · "+tr("后台精确计算中…") : "");
   } else if (answer) {
     status = tr("近似 · {n} 次抽样均未完成合法布局。",{n:formatNumber(answer.attempts)})
       + tr(answer.exactWitness ? "枚举阶段曾找到合法布局。" : "尚无法判断是否存在合法布局。");
@@ -1176,36 +1526,125 @@ function updateDraft(start,end,editing) {
   renderBoard();
 }
 
+// v5.1.1: presets open from the exact table. Otherwise one worker gives the quick answer
+// (enumeration, or symmetry-corrected sampling) while a second one counts every layout
+// exactly; the exact result replaces the estimate as soon as it is ready.
+// v5.2.4: the budget is a state count, so whether a board gets exact odds no longer depends on
+// device speed; the time cap is only a safety net. 1.6M states run in about 5 s on a desktop.
+const EXACT_LIMITS = {states:1600000, ms:60000};
 function schedule() {
   clearTimeout(timer);
-  worker?.terminate();
-  worker = null;
+  for (const job of workers) job.terminate();
+  workers = [];
   const id = ++revision;
   const snapshot = state;
-  function finish(result) {
-    if (id !== revision) return;
-    worker?.terminate();
-    worker = null;
-    answer = result;
+  const opening = openingOdds(snapshot);
+  if (opening) {
+    answer = opening;
     renderBoard();
+    warnIfInvalid(opening);
+    return;
+  }
+  let latest = null, sampling = true, exactRunning = true;
+  function show(result, final) {
+    if (id !== revision) return;
+    if (final) {
+      for (const job of workers) job.terminate();
+      workers = [];
+    }
+    answer = final ? result : {...result, pending:exactRunning};
+    renderBoard();
+    if (final) warnIfInvalid(result);
+  }
+  function quick({result, more}) {
+    if (result.kind !== "approx") return show(result,true);
+    latest = result;
+    sampling = more;
+    show(result,!more && !exactRunning);
+  }
+  function exact(result) {
+    exactRunning = false;
+    if (result) show(result,true);
+    else if (latest) show(latest,!sampling);
   }
   function fallback() {
     if (id !== revision) return;
-    try {finish(solve(snapshot,{nodes:22000,exactMs:70,sampleMs:130,attempts:3500}));}
-    catch {finish({kind:"error"});}
+    exactRunning = false;
+    try {
+      quick({result:exactSolve(snapshot,{states:40000,ms:150})
+        || approximate(snapshot,{nodes:22000,exactMs:70,sampleMs:130,attempts:3500,seed:boardKey(snapshot)}), more:false});
+    } catch {quick({result:{kind:"error"}, more:false});}
   }
   timer = setTimeout(() => {
     try {
-      const source = `${neighbors.toString()}\n${solve.toString()}\nself.onmessage = event => self.postMessage(solve(event.data));`;
+      const source = [boardKey,seededRandom,neighbors,solve,exactSolve,symmetricOdds,estimate].join("\n")
+        + `\nself.onmessage = event => event.data.exact ? self.postMessage(exactSolve(event.data.state,${JSON.stringify(EXACT_LIMITS)})) : estimate(event.data.state,message => self.postMessage(message));`;
       const url = URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
-      try {worker = new Worker(url);}
+      try {workers = [new Worker(url), new Worker(url)];}
       finally {URL.revokeObjectURL(url);}
-      worker.onmessage = event => finish(event.data);
-      worker.onerror = event => {event.preventDefault(); fallback();};
-      worker.postMessage(snapshot);
+      const [rough, precise] = workers;
+      rough.onmessage = event => quick(event.data);
+      rough.onerror = event => {event.preventDefault(); rough.terminate(); fallback();};
+      precise.onmessage = event => exact(event.data);
+      precise.onerror = event => {event.preventDefault(); precise.terminate(); exact(null);};
+      rough.postMessage({state:snapshot});
+      precise.postMessage({state:snapshot,exact:true});
     } catch {fallback();}
   },90);
 }
+
+// v5.1.1: a strong warning when the marks rule out every layout (usually Hit used instead of Sink).
+// It shows once per broken board and comes back only after the board has been valid again.
+let invalidWarned = false, invalidBoard = null;
+function warnIfInvalid(result) {
+  if (result.count) {invalidWarned = false; return;}
+  if (result.kind !== "exact" || invalidWarned) return;
+  invalidWarned = true;
+  invalidBoard = state;
+  // The main button says it will take the step back; a board loaded broken has no step to take back.
+  const canRevert = revertible();
+  $("invalid-close").querySelector(".invalid-revert").hidden = !canRevert;
+  $("invalid-close").querySelector(".invalid-plain").hidden = canRevert;
+  const dialog = $("invalid-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+// v5.3.1: "Got it" (or Esc) takes back the step that made the board invalid. An edit or a redo is
+// undone; an undo is redone. The step stays in history, so the arrows can bring it back.
+function revertible() {
+  return lastStep === "undo" ? future.length > 0 : (lastStep === "edit" || lastStep === "redo") && previous.length > 0;
+}
+function changedSpots(before, after) {
+  const name = boat => boat.cells.join("-");
+  const had = new Set(before.sunk.map(name)), kept = new Set(after.sunk.map(name));
+  const boats = [...before.sunk.filter(boat => !kept.has(name(boat))), ...after.sunk.filter(boat => !had.has(name(boat)))];
+  const inBoats = new Set(boats.flatMap(boat => boat.cells));
+  const cells = [...new Set([...Object.keys(before.marks), ...Object.keys(after.marks)])].map(Number)
+    .filter(i => before.marks[i] !== after.marks[i] && !inBoats.has(i)).sort((a, b) => a - b).map(coord);
+  return cells.concat(boats.map(boat => coord(Math.min(...boat.cells)) + "–" + coord(Math.max(...boat.cells))));
+}
+function revertInvalid() {
+  $("invalid-dialog").close();
+  if (state !== invalidBoard || !revertible()) return;
+  const broken = state, step = lastStep, arrow = step === "undo" ? "↶" : "↷";
+  if (step === "undo") travel(future, previous);
+  else travel(previous, future);
+  // Keep the direction: if this earlier board is still invalid, the next warning steps back further.
+  lastStep = step;
+  invalidWarned = false;
+  const spots = changedSpots(broken, state);
+  showMessage(() => {
+    const shown = spots.slice(0, 4).join(["zh","zh-Hant","ja"].includes(language) ? "、" : ", ") + (spots.length > 4 ? "…" : "");
+    return spots.length ? tr("已撤回导致错误的一步：{cells}。如需恢复，可点 {arrow}。", {cells:shown, arrow})
+      : tr("已撤回导致错误的一步。如需恢复，可点 {arrow}。", {arrow});
+  });
+}
+$("invalid-dialog").addEventListener("keydown",event => event.stopPropagation());
+$("invalid-dialog").addEventListener("cancel",event => {event.preventDefault(); revertInvalid();});
+$("invalid-close").onclick = revertInvalid;
+$("invalid-sunk").onclick = () => {
+  $("invalid-dialog").close();
+  setMode("sunk");
+};
 
 function setMode(nextMode) {
   mode = nextMode;
@@ -1234,6 +1673,7 @@ function travel(from,to) {
   if (!from.length) return;
   to.push(state);
   state = from.pop();
+  lastStep = from === previous ? "undo" : "redo";
   refresh();
 }
 $("undo").onclick = () => travel(previous,future);
@@ -1506,5 +1946,5 @@ window.SONAR_SERVICES = {
   formspreeId: "mqpqqned"
 };
 
-</script><script src="./settings.js"></script><script src="./community.js?v=F4.4.6"></script>
+</script><script src="./settings.js"></script><script src="./community.js?v=F5.3.1"></script>
 </body></html>

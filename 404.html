@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>网址有误 · 海岛小助手</title>
+<script>
+// GitHub Pages shows this page for any address it cannot find.
+// Typed or pasted links often arrive with capitals, full-width characters (－ 。 ）) or chat text glued on.
+// Anything that still looks like one of the tools goes to its real address; otherwise the links below stay.
+(function () {
+  var path = location.pathname;
+  try { path = decodeURIComponent(path); } catch (e) {}
+  if (path.normalize) path = path.normalize("NFKC");
+  var key = path.toLowerCase().replace(/[^a-z]/g, "");
+  var target = key.indexOf("plan") >= 0 ? "/boom-planner/"
+    : /sonar|beach|boom/.test(key) ? "/boom-beach-sonar/" : "";
+  if (target && location.pathname !== target) location.replace(target + location.search + location.hash);
+})();
+</script>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eff5f0;color:#143b35;font:15px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+main{width:min(460px,calc(100% - 32px));background:#fff;border:1px solid #c9dbd4;border-radius:15px;padding:24px}
+h1{font-size:21px;margin:0 0 4px}
+p{margin:0 0 16px;color:#476762}
+a{display:block;margin:0 0 10px;padding:12px 14px;border-radius:10px;background:#103e36;color:#fff;text-decoration:none;font-weight:650}
+a span{display:block;font-weight:400;font-size:13px;color:#cfe3dc;overflow-wrap:anywhere}
+.tip{margin:14px 0 0;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>网址有误，找不到这个页面</h1>
+  <p>Page not found. Please choose a tool:</p>
+  <a href="/boom-beach-sonar/">海岛奇兵 声呐小助手 · Sonar Helper<span>tatsu2026.github.io/boom-beach-sonar/</span></a>
+  <a href="/boom-planner/">精英队长抽选规划器 · Draft Planner<span>tatsu2026.github.io/boom-planner/</span></a>
+  <p class="tip">手动输入网址时，请全部用小写英文字母和半角减号「-」。</p>
+</main>
+</body>
+</html>
