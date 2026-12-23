@@ -2,7 +2,7 @@
   "use strict";
   const words = {
     guestbook:["留言板"],
-    publicHint:["发表后，所有访问者都能看到你的昵称和留言。"],
+    publicHint:["发表后，所有人都能看到你的昵称和留言。"],
     recent:["最新留言"],
     refresh:["刷新"],
     older:["查看更多"],
@@ -12,25 +12,25 @@
     contact:["联系我"],
     contactHeading:["联系家恩宝贝"],
     back:["← 返回棋盘"],
-    privateHint:["建议会私下发给 家恩宝贝。如果希望收到回复，请留下联系方式。"],
+    privateHint:["建议只有家恩宝贝能看到。想收到回复的话，请留下联系方式。"],
     suggestion:["建议内容"],
     sender:["你的称呼（选填）"],
     reply:["联系方式（选填）"],
     send:["发送建议"],
     language:["语言"],
-    offlineBoard:["留言板尚未开放。"],
-    offlineMail:["建议收件服务尚未开通。"],
+    offlineBoard:["留言板还没有开放。"],
+    offlineMail:["现在还不能发送建议。"],
     loading:["正在读取留言…"],
     empty:["还没有留言。"],
     loadError:["读取失败，请点「刷新」重试。"],
     sending:["正在发送…"],
-    published:["留言已公开发表。"],
-    sent:["建议已提交，谢谢你的反馈。"],
-    limit:["操作过于频繁，请稍后再试。"],
-    sendError:["未能确认提交结果，请检查网络后重试。"],
-    invalid:["昵称需为 1～24 个字符，留言需为 1～500 个字符。"],
+    published:["留言发表成功。"],
+    sent:["建议已发送，谢谢你的反馈。"],
+    limit:["操作太频繁了，请稍后再试。"],
+    sendError:["不确定有没有发送成功，请检查网络后重试。"],
+    invalid:["昵称 1～24 个字，留言 1～500 个字。"],
     required:["请填写建议内容。"],
-    forbidden:["当前网址尚未获准发表留言，请从正式站点打开。"]
+    forbidden:["这个网址不能发表留言，请打开正式网站。"]
   };
   const byId = id => document.getElementById(id);
   const config = window.SONAR_SERVICES || {};
