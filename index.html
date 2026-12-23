@@ -1,6 +1,19 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<script>
+// ==================== 声呐活动期数：每期维护只改这里 ====================
+// 一行就是一期，按时间先后排列。
+//   month      活动月份
+//   from / to  开始和结束日期。还没公布就写 ""，页面会显示「时间待公布」
+//   id         活动 ID。还没确认就写 0，这一期就不会显示潜艇
+// 填好 id 后，访客打开页面会自动选中最新的一期。
+window.SONAR_EVENTS = [
+  {month:"2026-12", from:"2026-12-14", to:"2026-12-21", id:101839},
+  {month:"2027-01", from:"", to:"", id:0},
+];
+// ========================================================================
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>《海岛奇兵》声呐小助手</title>
@@ -404,15 +417,112 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 #invalid-close:hover{background:#951d16}
 @media(max-width:450px){.invalid-actions button{flex:1 1 100%}.invalid-head{padding:15px 16px 12px}.invalid-body{padding:14px 16px 2px}.invalid-actions{padding:12px 16px 16px}}
 </style>
-<script defer src="./boom-stats.js"></script></head>
+<script defer src="./boom-stats.js"></script><style>
+/* 两种模式：切换、期数和标签、潜艇颜色、选关按钮板、所有海域一览 */
+[hidden]{display:none!important}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:#eaf3ee}
+.mode-tabs button{display:grid;gap:1px;align-content:center;min-height:52px;padding:7px 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);text-align:center;line-height:1.35}
+.mode-tabs strong{font-size:16px}
+.mode-tabs small{text-wrap:balance;font-size:12px;font-weight:500;color:var(--muted)}
+.mode-tabs button:hover:enabled{background:#dcebe3}
+.mode-tabs button[aria-pressed=true]{background:var(--accent);color:#fff}
+.mode-tabs button[aria-pressed=true] small{color:#d3eee3}
+#tab-tech[aria-pressed=true]{background:linear-gradient(100deg,#3b1d6e,#123f7c 55%,#0c6a64)}
+
+.chart-bar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px 14px;margin-bottom:12px}
+.chart-field{display:grid;gap:3px;min-width:0;font-size:13px;font-weight:650;color:var(--muted)}
+.event-box,.chart-field input{width:100%;min-width:0;min-height:42px;padding:5px 10px;border:1px solid #a6c3b7;border-radius:9px;background:#fff;color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;line-height:1.3}
+.chart-field.event{flex:1 1 330px}.chart-field.tag{flex:1 1 170px}
+/* 名字放不下时会换行：看到的是 #event-name，透明的下拉菜单盖在上面 */
+.event-box{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box}
+.event-box::after{content:"";flex:none;width:7px;height:7px;margin-inline-end:4px;border:solid var(--ink);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.event-box select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#event-name{font-weight:700}
+.chart-field input{font-size:16px;letter-spacing:.03em;text-transform:uppercase}
+.chart-field input::placeholder{color:#7d958d;font-weight:400}
+.chart-field input[aria-invalid=true]{border-color:#b3261e}
+.event-box:focus-within,.chart-field input:focus-visible{outline:3px solid #167e78;outline-offset:1px}
+.chart-note{flex:1 1 100%;margin:-3px 0 0;font-size:13px;color:var(--muted)}
+.chart-note.error{color:#9f2c2c}
+
+.stage-picker .stage-step{width:36px;min-height:36px;padding:0;font-size:18px;line-height:1}
+.stage-picker #stage-open,.stage-picker #stage-select{min-height:36px;padding:4px 12px;font-size:15px;font-weight:700}
+.stage-picker [hidden]{display:none}
+#stage-open::after{content:"";display:inline-block;width:7px;height:7px;margin-inline-start:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+#stage-dialog{padding:0;border:1px solid var(--line);border-radius:16px;background:#fbfdfb;color:var(--ink);width:min(560px,calc(100% - 16px));max-width:none;max-height:calc(100% - 16px);box-shadow:0 20px 70px #061f2570}
+#stage-dialog::backdrop{background:rgba(9,36,40,.56)}
+#stage-close{height:36px;width:36px;flex-shrink:0;display:grid;place-items:center;padding:0;font:24px/1 system-ui,sans-serif}
+.stage-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;padding:14px 16px 16px}
+.stage-grid button{aspect-ratio:1;min-width:0;min-height:0;padding:0;border:1px solid #b9d2c7;border-radius:8px;background:#f1f8f4;color:var(--ink);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.stage-grid button:hover:enabled{background:#d8ebe1}
+.stage-grid [aria-current],.stage-grid [aria-current]:hover:enabled{background:var(--accent);border-color:var(--accent);color:#fff}
+.stage-grid button:focus-visible{outline:3px solid #e0a21a;outline-offset:1px}
+
+.chart-actions{display:flex;margin-top:10px}
+#chart-next{flex:1;min-height:46px;padding:8px 16px;background:var(--accent);border-color:var(--accent);color:#fff;font-size:16px}
+#chart-next:hover:enabled{background:#0c5143}
+#chart-restart{margin-top:4px;font-size:13px}
+.boat-chip{display:inline-flex;align-items:center;gap:6px;margin:2px 14px 2px 0;font-variant-numeric:tabular-nums}
+.boat-chip::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--boat);box-shadow:0 0 0 1px #0003}
+
+.sea.charted .sea-controls{display:none}
+.sea.charted .cell{cursor:default}
+.sea.charted .cell:hover:enabled{filter:none}
+.sea.charted .cell.calm{background:#8fd0dc1c;border-color:#b6e8ef66;box-shadow:none}
+.sea.charted .cell.target{background:color-mix(in srgb,var(--boat) 42%,transparent);border:2px solid var(--boat);box-shadow:0 0 9px color-mix(in srgb,var(--boat) 65%,transparent)}
+.scene #sea-prompt{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:min(78%,360px);padding:14px 20px;border:1px solid #ffffff8c;border-radius:14px;background:#0a3344e6;color:#fff;font-size:16px;font-weight:700;line-height:1.55;text-wrap:balance;box-shadow:0 8px 26px #001c2b99}
+.scene #sea-prompt:hover{background:#0f465c}
+
+.atlas-wrap{max-width:1160px;margin:0 auto;padding:0 clamp(12px,3vw,32px) 30px}
+.atlas-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.atlas-item{display:grid;gap:4px;justify-items:center;padding:8px;border-color:#2c6673;border-radius:12px;background:#0c4353;color:#eefcff;font-size:13px}
+.atlas-item:hover:enabled{background:#125669}
+.atlas-item[aria-current=true]{outline:3px solid #f2c64f;outline-offset:-1px}
+.atlas-item svg{display:block;width:100%}
+.atlas-sea{fill:#2d8191;fill-opacity:.55;stroke:#a5dbe3;stroke-width:1}
+.atlas-lines{fill:none;stroke:#a5dbe3;stroke-opacity:.35;stroke-width:.6}
+.atlas-subs{fill:none;stroke-width:7.5;stroke-linecap:round}
+.atlas-rim{stroke:#fff;stroke-width:10}
+.keeper ol{margin:8px 0;padding-inline-start:22px;line-height:1.7}
+.keeper-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.keeper input{min-height:38px;padding:5px 10px;border:1px solid #a6c3b7;border-radius:8px;font-size:16px;text-transform:uppercase}
+.keeper pre{overflow-x:auto;padding:10px;border-radius:8px;background:#eef5f1;font-size:13px}
+.topline .mobile-history{margin:0;gap:6px}
+@media(max-width:760px){
+  .mode-tabs{margin-bottom:9px;padding:4px}
+  .mode-tabs button{padding:6px 5px}
+  .mode-tabs strong{font-size:15px}.mode-tabs small{font-size:11px}
+  .chart-bar{gap:7px 10px;margin-bottom:10px}
+  .chart-field.event,.chart-field.tag{flex-basis:100%}
+  .event-box{font-size:14px}
+  .topline{flex-wrap:nowrap;gap:7px;margin-bottom:6px}
+  .topline .mobile-history .history-button{width:38px;min-height:36px}
+  #board-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .notice-row{margin:5px 0 8px}
+  .stage-grid{gap:3px;padding:10px 8px}
+  .stage-grid button{border-radius:6px;font-size:14px}
+  .atlas-list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+@media(max-width:350px){.stage-grid button{font-size:12px}.stage-picker #stage-open{padding-inline:8px;font-size:14px}.topline .mobile-history .history-button{width:34px}}
+
+/* 页首：最后一行字（助理2）的底边和右边几个按钮的底边在同一条线上。761px 以下文字单独占一行，不用对齐 */
+.help-tools .other-tools>summary{box-sizing:border-box;height:34px;padding-block:6px}
+@media(min-width:761px){
+  .mast-inner > .help-tools > #guide-credit{margin-bottom:-4px}
+  @supports(text-box:trim-end cap alphabetic){
+    .mast-inner > .help-tools > #guide-credit{text-box:trim-end cap alphabetic;margin-bottom:1px}
+  }
+}
+@media(max-width:560px){.help-tools .other-tools>summary{height:36px;padding-block:7px}}
+</style></head>
 <body>
 <header class="mast"><div class="mast-inner">
   <h1 class="sonar-title" dir="auto"><span>海岛奇兵</span><br><span>声呐小助手</span></h1>
   <div class="help-tools">
-    <span id="guide-credit">版本号：F5.3.1
+    <span id="guide-credit">版本号：F6.1.2
 作者：家恩宝贝
 助理1：GPT-6.3 Astra
-助理2：Claude Opus 5.5</span>
+助理2：Claude Opus 5.6</span>
     <button type="button" id="guide-open" aria-haspopup="dialog" aria-controls="guide-dialog">使用说明</button>
     <button type="button" id="faq-open" aria-haspopup="dialog" aria-controls="guide-dialog">常见问题</button>
     <a href="./contact.html" id="contact-link" class="contact-link" data-word="contact">联系我</a><select id="planner-language" hidden></select><details class="other-tools"><summary>其它工具</summary><a href="https://tatsu2026.github.io/boom-planner/">精英队长抽选规划器</a></details>
@@ -427,15 +537,25 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
     <h2>每艘潜艇的长度</h2>
     <p class="dim" id="fleet-entry-help">填入开局舰队。标记击沉后会自动扣除对应长度。</p>
     <div id="lengths"></div>
-    <hr>
+    <div id="sunk-panel"><hr>
     <h2>已击沉</h2>
     <div id="sunk-list"></div>
+    <button type="button" id="chart-restart">清空所有海域的标记</button>
     
-    <p class="note" id="save" role="status"></p>
+    <p class="note" id="save" role="status"></p></div>
   </aside>
   <section class="card play" aria-labelledby="board-title">
+    <div class="mode-tabs" role="group" aria-label="两种模式">
+      <button type="button" id="tab-odds" aria-pressed="true"><strong>概率推算模式</strong><small>不用标签，边打边算下一发</small></button>
+      <button type="button" id="tab-tech" aria-pressed="false"><strong>黑科技模式</strong><small>填标签，直接看清全部潜艇</small></button>
+    </div>
+    <div class="chart-bar" id="chart-bar" hidden>
+      <label class="chart-field event"><span>活动期数</span><span class="event-box"><b id="event-name"></b><select id="event-select" aria-label="活动期数"></select></span></label>
+      <label class="chart-field tag"><span>玩家标签</span><input id="chart-tag" placeholder="#2PYLQGRJ" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr"></label>
+      <p class="chart-note" id="chart-note" role="status"></p>
+    </div>
     <div class="topline"><div class="board-context"><h2 id="board-title">探索棋盘</h2><div class="stage-picker">
-        <select id="stage-select" aria-label="海域预设"></select>
+        <button type="button" class="stage-step" id="stage-prev" aria-label="上一关" title="上一关">‹</button><select id="stage-select" aria-label="选择海域"></select><button type="button" id="stage-open" aria-haspopup="dialog" aria-controls="stage-dialog"></button><button type="button" class="stage-step" id="stage-next" aria-label="下一关" title="下一关">›</button>
       </div></div><div class="actions">
       
       <button id="reset" type="button">清空</button><div class="history-actions"><button class="history-button" id="undo" type="button" aria-label="撤销" title="撤销（Ctrl+Z）" aria-keyshortcuts="Control+Z">↶</button><button class="history-button" id="redo" type="button" aria-label="恢复刚才撤销的操作" title="恢复刚才撤销的操作（Ctrl+Y）" aria-keyshortcuts="Control+Y">↷</button></div>
@@ -453,11 +573,17 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
       <button type="button" id="confirm-sunk">确认击沉</button>
       <button type="button" id="cancel-sunk">取消选取</button>
     </div>
-    <div class="board-scroll sea" id="board-scroll" tabindex="0" aria-label="探索棋盘，可横向滚动"><div class="scene" id="scene"><canvas aria-hidden="true" class="ocean-surface" id="ocean-surface"></canvas><div class="board" id="board"></div></div></div>
+    <div class="board-scroll sea" id="board-scroll" tabindex="0" aria-label="探索棋盘，可横向滚动"><div class="scene" id="scene"><canvas aria-hidden="true" class="ocean-surface" id="ocean-surface"></canvas><div class="board" id="board"></div><button type="button" id="sea-prompt" hidden></button></div></div>
     <div class="legend" aria-label="棋盘图例"><span><i class="key"></i>未知</span><span><i class="key water"></i>空水</span><span><i class="key hit"></i>命中</span><span><i class="key sunk"></i>已击沉</span><span><i class="key best"></i>最高概率</span></div>
     <div class="result" aria-live="polite"><p><strong id="recommend"></strong></p><p id="status" class="dim"></p></div>
+    <div class="chart-actions" id="chart-actions" hidden><button type="button" id="chart-next">下一关</button></div>
   </section>
 </main>
+<section class="atlas-wrap" id="atlas" aria-labelledby="atlas-title" hidden><div class="card">
+  <h2 id="atlas-title">所有海域的潜艇位置</h2>
+  <div class="atlas-list" id="atlas-list"></div>
+  <div class="atlas-foot"><button type="button" id="atlas-more">显示更多</button></div>
+</div></section>
 <section class="community-wrap" id="guestbook" aria-labelledby="guestbook-title">
   <div class="card community-card">
     <div class="community-intro">
@@ -489,6 +615,10 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
   <div id="guide-content" tabindex="0"></div>
 
 </dialog>
+<dialog id="stage-dialog" aria-labelledby="stage-title">
+  <div class="guide-heading"><h2 id="stage-title">选择海域</h2><button type="button" id="stage-close" aria-label="关闭">×</button></div>
+  <div class="stage-grid" id="stage-grid"></div>
+</dialog>
 <dialog id="invalid-dialog" aria-labelledby="invalid-title" aria-describedby="invalid-summary">
   <div class="invalid-head"><span class="invalid-icon" aria-hidden="true">!</span><h2 id="invalid-title">当前棋盘不符合游戏规则</h2></div>
   <div class="invalid-body">
@@ -508,8 +638,8 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
     <button type="button" id="invalid-close" autofocus><span class="invalid-revert">我知道了，撤回这一步</span><span class="invalid-plain" hidden>我知道了，返回修正</span></button>
   </div>
 </dialog>
-<script src="languages.js?v=F5.3.1"></script><script src="language.js?v=F5.3.1"></script><script>(() => {
-  const copy = {"zh":{"guide":"使用说明","faq":"常见问题","close":"关闭","credit":"版本号：F5.3.1\n作者：家恩宝贝\n助理1：GPT-6.3 Astra\n助理2：Claude Opus 5.5","sections":[["选择当前海域",["海域预设","选择游戏里的关卡，助手会载入对应的海域边长和舰队，并清空棋盘。11~99号海域共用一套配置。选错关卡时可点撤销。"]],["记录每一发的结果",["空水","鱼雷落在空格，选「空水」再点对应格。"],["命中","击中艇身、游戏仍未提示击沉时，逐格记录命中。"],["击沉","游戏提示击沉后，依次点艇身的两个不同端点。两端要在同一行或同一列。核对高亮范围后点「确认击沉」。预览时可改点终点，「取消选取」可重选起点。"],["取消标记","在空水或命中模式下，再点一次相同标记即可取消，也可以使用撤销。"]],["阅读棋盘和推荐",["棋盘缩放","手机双指缩放、电脑滚轮缩放，仅改变棋盘大小。海域和操作按钮保持不变。例如 B3 是 B 列、第 3 行。"],["图例","未知格显示命中率（四舍五入取整），金框标出所有并列最高的格子。空水包括手动记录的落空位置，以及已击沉艇周围自动排除的格子。"],["推荐探索","棋盘下方列出最高概率的坐标和计算状态。并列时可任选一个，发射后按游戏结果更新标记。"],["显示百分比","勾选可查看命中率数字。关闭后可按颜色深浅比较各格，金框仍标出命中率最高的位置。"]],["修改记录或开始下一局",["已击沉","确认后会扣除一艘对应长度的潜艇。「修正」可重选终点，想换起点则先移除整条记录，再重新标记。"],["↶ / ↷","撤销上一步或恢复刚撤销的修改。也可按 Ctrl 或 ⌘ 加 Z 撤销，加 Shift 和 Z 恢复。Windows 上也可用 Ctrl+Y 恢复。"],["清空","清除本局的手动标记和击沉记录，保留舰队设置。误点后可立即撤销。"]],["保存进度",["自动保存","当前棋盘会自动保存在此浏览器中。"]],["留言与建议",["留言板","在页面底部填写昵称和留言，点「发表留言」。发表成功后，其他访问者也能看到你的昵称和内容。「刷新」可读取最新留言，「查看更多」可翻看较早的留言。"],["联系我","从页首打开「联系我」，填写建议。称呼和联系方式都可留空。点「发送建议」即可私下发给作者。"]]],"questions":[["一个格子的命中率是怎么算的？","助手把符合舰队设置及全部标记的完整布局视为等可能。假设 20 种合法布局中有 8 种在 B3 放有潜艇，那么 B3 的命中率是 40%。同长度潜艇互换只计一次。"],["「精确」「近似」和 0% 分别表示什么？","精确表示已枚举全部合法布局。海域较大、组合太多时会改用加权抽样。有效样本较少时，推荐可能波动，近似的 0% 只表示本次样本未在该格发现潜艇。"],["为什么已击沉潜艇周围自动标成空水？","计算规则要求潜艇间至少隔一格，包括对角方向。确认击沉后，相邻一圈会自动排除。若位置有误，可在「已击沉」列表修正或移除对应记录。"],["为什么「确认击沉」点不了？","检查两个端点是否不同且同行或同列，所选长度是否与一艘剩余潜艇相符。艇身不能穿过已标记的空水，也不能贴着另一艘已击沉潜艇。棋盘上方会提示冲突原因。"],["显示「当前没有合法布局」或「暂未获得可用估算」怎么办？","没有合法布局时，先核对开局舰队，再检查空水、命中和击沉范围。每艘未击沉的潜艇至少要留一格未命中。暂未获得估算则表示抽样未找到完整布局，补充真实线索后会重新计算。"],["会连接游戏账号或自动发射鱼雷吗？","你在游戏内发射鱼雷，再把结果手动记在助手里。助手只在本机计算，不需要登录账号、读取游戏画面或安装插件。"],["想让作者私下回复，在哪里留联系方式？","打开「联系我」，在联系方式栏填入你希望作者使用的联系方式。给作者的建议和联系方式仅随表单私下提交。页面底部的留言板对所有访问者公开。"]]}};
+<script src="languages.js?v=F6.1.2"></script><script src="language.js?v=F6.1.2"></script><script>(() => {
+  const copy = {"zh":{"guide":"使用说明","faq":"常见问题","close":"关闭","credit":"版本号：F6.1.2\n作者：家恩宝贝\n助理1：GPT-6.3 Astra\n助理2：Claude Opus 5.6","sections":[["两种模式",["概率推算模式","不用填标签。把每一发的结果标在棋盘上，助手会算出下一发最容易命中的格子。"],["黑科技模式","选好活动期数，填入玩家标签，棋盘会直接显示每艘潜艇的位置，每艘一种颜色。标签只保存在这个浏览器里，不会上传。"]],["选择当前海域",["概率推算模式","从下拉菜单选关。11 号海域起潜艇配置都一样，所以合并成「11~99号海域」一项。打下一关前，先点「清空」去掉上一关的标记。"],["黑科技模式","点海域名称会出现 1～100 关的按钮，直接点要打的那一关。"]],["记录每一发的结果",["空水","鱼雷落在空格，选「空水」再点对应格。"],["命中","击中艇身、游戏仍未提示击沉时，逐格记录命中。"],["击沉","游戏提示击沉后，依次点艇身的两个不同端点。两端要在同一行或同一列。核对高亮范围后点「确认击沉」。预览时可改点终点，「取消选取」可重选起点。"],["取消标记","在空水或命中模式下，再点一次相同标记即可取消，也可以使用撤销。"]],["阅读棋盘和推荐",["棋盘缩放","手机双指缩放、电脑滚轮缩放，仅改变棋盘大小。海域和操作按钮保持不变。例如 B3 是 B 列、第 3 行。"],["图例","未知格显示命中率（四舍五入取整），金框标出所有并列最高的格子。空水包括手动记录的落空位置，以及已击沉艇周围自动排除的格子。"],["推荐探索","棋盘下方列出最高概率的坐标和计算状态。并列时可任选一个，发射后按游戏结果更新标记。"],["显示百分比","勾选可查看命中率数字。关闭后可按颜色深浅比较各格，金框仍标出命中率最高的位置。"]],["修改记录或开始下一局",["已击沉","确认后会扣除一艘对应长度的潜艇。「修正」可重选终点，想换起点则先移除整条记录，再重新标记。"],["↶ / ↷","撤销上一步或恢复刚撤销的修改。也可按 Ctrl 或 ⌘ 加 Z 撤销，加 Shift 和 Z 恢复。Windows 上也可用 Ctrl+Y 恢复。"],["清空","清除本局的手动标记和击沉记录，保留舰队设置。误点后可立即撤销。"]],["保存进度",["自动保存","当前棋盘会自动保存在此浏览器中。"]],["留言与建议",["留言板","在页面底部填写昵称和留言，点「发表留言」。发表成功后，其他访问者也能看到你的昵称和内容。「刷新」可读取最新留言，「查看更多」可翻看较早的留言。"],["联系我","从页首打开「联系我」，填写建议。称呼和联系方式都可留空。点「发送建议」即可私下发给作者。"]]],"questions":[["黑科技模式显示的位置和游戏不一样怎么办？","先核对玩家标签有没有填错，再看选的活动期数和海域是不是正在打的这一个。"],["一个格子的命中率是怎么算的？","助手把符合舰队设置及全部标记的完整布局视为等可能。假设 20 种合法布局中有 8 种在 B3 放有潜艇，那么 B3 的命中率是 40%。同长度潜艇互换只计一次。"],["「精确」「近似」和 0% 分别表示什么？","精确表示已枚举全部合法布局。海域较大、组合太多时会改用加权抽样。有效样本较少时，推荐可能波动，近似的 0% 只表示本次样本未在该格发现潜艇。"],["为什么已击沉潜艇周围自动标成空水？","计算规则要求潜艇间至少隔一格，包括对角方向。确认击沉后，相邻一圈会自动排除。若位置有误，可在「已击沉」列表修正或移除对应记录。"],["为什么「确认击沉」点不了？","检查两个端点是否不同且同行或同列，所选长度是否与一艘剩余潜艇相符。艇身不能穿过已标记的空水，也不能贴着另一艘已击沉潜艇。棋盘上方会提示冲突原因。"],["显示「当前没有合法布局」或「暂未获得可用估算」怎么办？","没有合法布局时，先核对开局舰队，再检查空水、命中和击沉范围。每艘未击沉的潜艇至少要留一格未命中。暂未获得估算则表示抽样未找到完整布局，补充真实线索后会重新计算。"],["会连接游戏账号或自动发射鱼雷吗？","你在游戏内发射鱼雷，再把结果手动记在助手里。助手只在本机计算，不需要登录账号、读取游戏画面或安装插件。"],["想让作者私下回复，在哪里留联系方式？","打开「联系我」，在联系方式栏填入你希望作者使用的联系方式。给作者的建议和联系方式仅随表单私下提交。页面底部的留言板对所有访问者公开。"]]}};
   const dialog = document.getElementById("guide-dialog");
   const content = document.getElementById("guide-content");
   const title = document.getElementById("guide-title");
@@ -995,8 +1125,10 @@ const stagePresets = [
   [10,[2,2,3,4,4,5]],
   [10,[2,2,3,4,5]]
 ];
+const MAX_STAGE = 100;
+const presetOf = stage => stagePresets[Math.min(stage,stagePresets.length-1)];
 function startingBoard(stage) {
-  const [side,lengths] = stagePresets[stage];
+  const [side,lengths] = presetOf(stage);
   return {rows:side,cols:side,spacing:true,lengths:[...lengths],marks:{},sunk:[],stage};
 }
 const defaults = startingBoard(1);
@@ -1053,7 +1185,7 @@ function validate(data) {
   // v5.2.3: custom boards are gone. Keep the saved stage if it still fits; otherwise adopt the preset
   // with the same size and fleet. Stage 0 means no preset fits, and the loader starts a fresh board.
   const fits = stage => {
-    const preset = integer(stage,1,stagePresets.length-1) ? stagePresets[stage] : null;
+    const preset = integer(stage,1,MAX_STAGE) ? presetOf(stage) : null;
     return preset && preset[0] === rows && rows === cols &&
       preset[1].length === validated.lengths.length && preset[1].every((length,i)=>length === validated.lengths[i]);
   };
@@ -1101,7 +1233,8 @@ function showMessage(message, error = false) {
   $("preview-actions").hidden = mode !== "sunk";
   $("cancel-sunk").hidden = !draft;
   $("confirm-sunk").disabled = !draft || draft.end === null || !!draft.error;
-  const instruction = mode === "hit" ? "标记命中但未击沉的格子。若游戏已显示击沉，请用「击沉」标记整艘潜艇。"
+  const instruction = window.sonarChart?.sight() ? ""
+    : mode === "hit" ? "标记命中但未击沉的格子。若游戏已显示击沉，请用「击沉」标记整艘潜艇。"
     : mode !== "sunk" ? "选择标记类型后点击格子。再次点击同种标记可取消。"
     : !draft ? "点击同一行或同一列的两个不同端点，预览整艘潜艇。每艘至少占 2 格。"
     : draft.end === null ? tr("已选起点 {start}。请点另一端。",{start:coord(draft.start)})
@@ -1132,7 +1265,9 @@ function refresh() {
   draft = null;
   answer = null;
   save();
+  window.sonarChart?.onBoard();
   renderSettings();
+  window.sonarChart?.render();
   showMessage();
   renderBoard();
   schedule();
@@ -1223,19 +1358,15 @@ function edit(editState) {
 }
 
 function stageName(stage) {
-  return stage === 11 ? tr("11~99号海域") : tr("{n}号海域",{n:stage});
+  return stage === 11 && !window.sonarChart?.sight() ? tr("11~99号海域") : tr("{n}号海域",{n:stage});
 }
 function renderStageSelector() {
-  const select = $("stage-select");
-  select.replaceChildren(...stagePresets.map((preset,stage) => {
-    const option = document.createElement("option");
-    option.value = String(stage);
-    option.textContent = stage ? stageName(stage) : tr("自定义");
-    option.hidden = !stage;
-    option.disabled = !stage;
-    return option;
-  }));
+  const tech = !!window.sonarChart?.sight(), select = $("stage-select");
+  select.replaceChildren(...stagePresets.slice(1).map((_,i) => new Option(stageName(i+1),i+1)));
   select.value = String(state.stage);
+  select.hidden = tech;
+  $("stage-open").hidden = !tech;
+  $("stage-open").textContent = stageName(state.stage);
   $("fleet-entry-help").hidden = Boolean(state.stage);
   $("show-odds").checked = showOdds;
 }
@@ -1247,12 +1378,12 @@ $("show-odds").onchange = event => {
   try {localStorage.setItem(KEY+"-percentages",showOdds ? "on" : "off");} catch {}
   renderBoard();
 };
-$("stage-select").onchange = event => {
-  const stage = Number(event.target.value);
-  if (integer(stage,1,stagePresets.length-1) && stage !== state.stage && commit(startingBoard(stage))) {
+function openStage(stage) {
+  if (integer(stage,1,window.sonarChart?.lastStage() ?? MAX_STAGE) && stage !== state.stage && commit(window.sonarChart?.boardFor(stage) ?? startingBoard(stage)) && !window.sonarChart?.sight()) {
     showMessage(() => tr("已切换到{stage}。可撤销以恢复上一局。",{stage:stageName(stage)}));
   }
-};
+}
+$("stage-select").onchange = event => openStage(Number(event.target.value));
 
 function renderSettings() {
   renderStageSelector();
@@ -1351,7 +1482,8 @@ function renderBoard() {
   const {hulls,ring} = geometry(state);
   const board = $("board"), focusIndex = document.activeElement?.dataset.cell;
   const preview = new Set(draft ? segment(draft.start,draft.end ?? draft.start,cols) : []);
-  const probabilities = answer?.count ? answer.p : null;
+  const sight = window.sonarChart?.sight() ?? null;
+  const probabilities = !sight && answer?.count ? answer.p : null;
   const unknown = Array.from({length:rows*cols},(_,i)=>i).filter(i => !marks[i] && !hulls.has(i) && !ring.has(i));
   const best = probabilities ? Math.max(0,...unknown.map(i=>probabilities[i])) : 0;
   const lowest = probabilities && unknown.length ? Math.min(...unknown.map(i=>probabilities[i])) : 0;
@@ -1375,7 +1507,8 @@ function renderBoard() {
       cell.dataset.cell = i;
       const mark = {sunk:["沉","已击沉"],hit:["×","命中"],water:["·","空水"],ring:["·","空水"],unknown:["","未知"]}[kind];
       const p = kind === "unknown" && probabilities ? probabilities[i] : null;
-      cell.className = `cell ${kind}${bestCells.has(i) ? " best" : ""}${preview.has(i) ? " preview" : ""}${i===draft?.start ? " anchor" : ""}`;
+      cell.className = `cell ${kind}${bestCells.has(i) ? " best" : ""}${preview.has(i) ? " preview" : ""}${i===draft?.start ? " anchor" : ""}${sight ? sight.owner.has(i) ? " target" : " calm" : ""}`;
+      if (sight?.owner.has(i)) cell.style.setProperty("--boat",window.sonarChart.tint(sight.owner.get(i)));
       const label = document.createElement("span");
       label.className = "cell-label";
       label.textContent = p === null || !showOdds ? tr(mark[0]) : percent(p);
@@ -1388,7 +1521,7 @@ function renderBoard() {
         for (let piece=0;piece<5;piece++) debris.append(document.createElement("i"));
         cell.append(debris);
       }
-      const description = `${coord(i)} ${tr(mark[1])}${p === null || !showOdds ? "" : " "+percent(p)}${bestCells.has(i) ? tr("，最高概率") : ""}${preview.has(i) ? tr("，击沉预览") : ""}`;
+      const description = sight ? coord(i)+(sight.owner.has(i) ? tr("，潜艇在这里") : "") : `${coord(i)} ${tr(mark[1])}${p === null || !showOdds ? "" : " "+percent(p)}${bestCells.has(i) ? tr("，最高概率") : ""}${preview.has(i) ? tr("，击沉预览") : ""}`;
       cell.setAttribute("aria-label",description);
       cell.title = description;
       if (p !== null && best > 0) {
@@ -1407,7 +1540,7 @@ function renderBoard() {
   axis("");
   for (let c=0;c<cols;c++) axis(letter(c) + "'");
   axis("");
-  for (const {cells} of sunk) {
+  for (const {cells} of sight ? sight.ships.map(cells => ({cells})) : sunk) {
     const first = cells[0], last = cells.at(-1);
     const firstRow = Math.floor(first/cols), lastRow = Math.floor(last/cols);
     const wreck = document.createElement("div");
@@ -1459,10 +1592,13 @@ function renderBoard() {
     status = tr("近似 · {n} 次抽样均未完成合法布局。",{n:formatNumber(answer.attempts)})
       + tr(answer.exactWitness ? "枚举阶段曾找到合法布局。" : "尚无法判断是否存在合法布局。");
   }
+  $("recommend").removeAttribute("aria-label");
   $("status").textContent = status;
+  window.sonarChart?.caption(sight);
 }
 
 function markCell(index) {
+  if (window.sonarChart?.sight()) {window.sonarChart.tap(); return;}
   if (mode === "sunk" && draft?.end != null && (index === draft.start || index === draft.end)) {
     const {start, end, editing} = draft;
     const cells = segment(start,end,state.cols);
@@ -1537,6 +1673,7 @@ function schedule() {
   for (const job of workers) job.terminate();
   workers = [];
   const id = ++revision;
+  if (window.sonarChart?.sight()) {answer = null; return;}
   const snapshot = state;
   const opening = openingOdds(snapshot);
   if (opening) {
@@ -1938,6 +2075,518 @@ schedule();
 })();
 
 </script>
+<script>
+// 布局推算核心：不依赖页面，主线程和后台线程共用同一份。
+// 格子编号 = 行 × 边长 + 列，和棋盘一致：A1 是 0，列对应算法的 x，行对应算法的 y。
+function sonarChartCore() {
+  const ALPHABET = "0289PYLQGRJCUV";
+  const MAX_ID = 4294967; // 活动 ID × 1000 不能超过 32 位
+  // [边长, 各艘潜艇长度]。长度的先后就是摆放顺序，不能改。11 关以后都一样。
+  const FLEETS = [null, [3,[3]], [4,[2,2]], [5,[3,2,2]], [6,[4,3,2]], [7,[4,3,3,2]], [8,[5,3,3,2,2]],
+    [9,[5,4,3,3,2,2]], [10,[5,4,4,3,3,2,2]], [10,[5,4,4,3,3,2]], [10,[5,4,4,3,2,2]], [10,[5,4,3,2,2]]];
+  const DX = [1,0,-1,0], DY = [0,-1,0,1];
+  const fleet = level => FLEETS[Math.min(level, 11)];
+
+  function normalize(tag) {
+    return String(tag).replace(/\s/g, "").replace(/^[#＃]+/, "").toUpperCase().replace(/O/g, "0");
+  }
+  function strangers(tag) {
+    return [...new Set(normalize(tag))].filter(ch => !ALPHABET.includes(ch));
+  }
+  // 标签按 14 进制还原成账号的两个编号，再相加。标签无效时返回 null。
+  function fold(tag) {
+    const text = normalize(tag);
+    if (text.length < 3 || text.length > 14 || strangers(text).length) return null;
+    let total = 0n;
+    for (const ch of text) total = total * 14n + BigInt(ALPHABET.indexOf(ch));
+    return Number(total % 256n + total / 256n);
+  }
+  const seedOf = (id, offset, sum, level) => (id * 1000 + sum + level - 1 + offset) >>> 0;
+
+  // 每种棋盘一个摆放器，缓冲区重复使用，搜索几百万个候选时才够快。
+  // water：不能有潜艇的格子；must：一定有潜艇的格子（共 needed 个）；ships：收集结果的数组。都可以为 null。
+  function placer(size, lengths) {
+    const cols = new Int32Array(size), rows = new Int32Array(size), turns = new Int32Array(4);
+    const blocked = new Uint8Array(size * size);
+    let s = 0;
+    function next(bound) {
+      let x = s === 0 ? -1 : s;
+      x ^= x << 13; x ^= x >> 17; x ^= x << 5; // 中间一步是带符号右移
+      s = x;
+      return Math.abs(x) % bound;
+    }
+    function shuffle(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = next(i + 1), held = list[i];
+        list[i] = list[j]; list[j] = held;
+      }
+    }
+    return (seed, water, must, needed, ships) => {
+      s = seed | 0;
+      for (let i = 0; i < size; i++) cols[i] = rows[i] = i;
+      for (let i = 0; i < 4; i++) turns[i] = i;
+      blocked.fill(0);
+      let covered = 0;
+      for (const length of lengths) {
+        shuffle(cols); shuffle(rows); shuffle(turns);
+        let sx = -1, sy = 0, turn = 0;
+        search: for (let a = 0; a < size; a++) for (let b = 0; b < size; b++) {
+          const x0 = cols[a], y0 = rows[b];
+          if (blocked[y0 * size + x0]) continue;
+          for (let c = 0; c < 4; c++) {
+            const d = turns[c];
+            let x = x0, y = y0, k = 0;
+            for (; k < length; k++, x += DX[d], y += DY[d]) {
+              if (x < 0 || y < 0 || x >= size || y >= size || blocked[y * size + x]) break;
+            }
+            if (k === length) { sx = x0; sy = y0; turn = d; break search; }
+          }
+        }
+        if (sx < 0) continue; // 放不下就跳过这艘
+        const cells = ships ? [] : null;
+        for (let k = 0, x = sx, y = sy; k < length; k++, x += DX[turn], y += DY[turn]) {
+          const i = y * size + x;
+          if (water && water[i]) return false;
+          if (must && must[i]) covered++;
+          if (cells) cells.push(i);
+        }
+        if (cells) ships.push(cells.sort((p, q) => p - q));
+        for (let k = 0, x = sx, y = sy; k < length; k++, x += DX[turn], y += DY[turn]) {
+          for (let yy = y - 1; yy <= y + 1; yy++) for (let xx = x - 1; xx <= x + 1; xx++) {
+            if (xx >= 0 && yy >= 0 && xx < size && yy < size) blocked[yy * size + xx] = 1;
+          }
+        }
+      }
+      return !must || covered === needed;
+    };
+  }
+
+  function layout(chart, sum, level) {
+    const [size, lengths] = fleet(level), ships = [];
+    placer(size, lengths)(seedOf(chart.id, chart.offset, sum, level), null, null, 0, ships);
+    return { size, ships };
+  }
+
+  // 记录：{level, must:[格子], water:[格子], complete}。complete 表示这关全部击沉，其余格子都是空水。
+  function compile({ level, must, water, complete }) {
+    const [size, lengths] = fleet(level);
+    const mustMask = new Uint8Array(size * size), waterMask = new Uint8Array(size * size).fill(complete ? 1 : 0);
+    for (const i of water) waterMask[i] = 1;
+    for (const i of must) { mustMask[i] = 1; waterMask[i] = 0; }
+    const place = placer(size, lengths), needed = new Set(must).size;
+    return { weight: (complete ? 1000 : 0) + size * 10 + must.length + water.length,
+      test: (id, offset, sum) => place(seedOf(id, offset, sum, level), waterMask, mustMask, needed, null) };
+  }
+  const fits = (chart, sum, record) => compile(record).test(chart.id, chart.offset, sum);
+
+  // 从 origin 往两边找，留下能对上所有记录的活动 ID。先只试偏移 0，一个都没有再试 ±1、±2。
+  function search({ sum, origin, records }, report = () => {}) {
+    const checks = records.map(compile).sort((a, b) => b.weight - a.weight);
+    const found = [];
+    let count = 0;
+    function test(id, offset) {
+      if (id < 1 || id > MAX_ID) return;
+      for (const check of checks) if (!check.test(id, offset, sum)) return;
+      count++;
+      if (found.length < 20) found.push({ id, offset });
+    }
+    const reach = Math.max(origin - 1, MAX_ID - origin);
+    const passes = [[0], [1, -1, 2, -2]];
+    for (const offsets of passes) {
+      for (let away = 0; away <= reach; away++) {
+        for (const offset of offsets) {
+          test(origin + away, offset);
+          if (away) test(origin - away, offset);
+        }
+        if (away % 40000 === 0) report(Math.floor(away / reach * 100));
+      }
+      if (count) break;
+    }
+    return { count, found };
+  }
+
+  return { ALPHABET, MAX_ID, fleet, normalize, strangers, fold, layout, fits, search };
+}
+
+// 两种模式：
+//   odds  概率推算模式。不用标签，按标记推算下一发，就是原来的助手。
+//   tech  黑科技模式。选活动期数、填玩家标签，直接显示每艘潜艇。
+// 和棋盘脚本共用 state、commit、refresh、openStage 等。标记只有概率推算模式才有。
+window.sonarChart = (() => {
+  const core = sonarChartCore();
+  const STORE = "boom-beach-sonar-chart";
+  // 三原色、三间色，每艘一种。只有 8 号海域有 7 艘，最后一艘用彩虹里的青色。
+  const PAINT = ["#e8322f", "#ffd21c", "#2a6ff0", "#ff8a1e", "#2fb84a", "#9a45e0", "#35d0e8"];
+
+  const EVENTS = (Array.isArray(window.SONAR_EVENTS) ? window.SONAR_EVENTS : [])
+    .filter(event => /^\d{4}-\d{2}$/.test(event?.month))
+    .map((event,i,all) => ({key:`${event.month}#${all.slice(0,i).filter(other => other.month === event.month).length}`, month:event.month, from:event.from || "", to:event.to || "",
+      id:integer(event.id,1,core.MAX_ID) ? event.id : 0, offset:integer(event.offset,-2,2) ? event.offset : 0}));
+  const newest = EVENTS.filter(event => event.id).at(-1)?.key ?? EVENTS[0]?.key ?? "";
+
+  // 概率推算模式只分到第 11 项（11~99号海域），黑科技模式逐关到 100。
+  const MERGED = 11, lastStage = () => memo.mode === "tech" ? MAX_STAGE : MERGED;
+  const memo = {mode:"odds", tag:"", event:newest, newest, techStage:1, books:{odds:{}}};
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (saved && typeof saved === "object") {
+      if (saved.mode === "tech") memo.mode = "tech";
+      if (typeof saved.tag === "string") memo.tag = saved.tag;
+      if (integer(saved.techStage,1,MAX_STAGE)) memo.techStage = saved.techStage;
+      if (saved.books?.odds && typeof saved.books.odds === "object") memo.books.odds = saved.books.odds;
+      // 有新一期上线时改选新的一期，否则沿用访客上次的选择
+      if (saved.newest === newest && EVENTS.some(event => event.key === saved.event)) memo.event = saved.event;
+    }
+  } catch {}
+  function keep() {
+    try {localStorage.setItem(STORE,JSON.stringify(memo));} catch {}
+  }
+  const chosen = () => EVENTS.find(event => event.key === memo.event);
+
+  let status = {kind:"none"};
+  function check() {
+    const event = chosen(), text = core.normalize(memo.tag), sum = core.fold(memo.tag);
+    status = !event?.id ? {kind:"pending"} : !text ? {kind:"none"}
+      : sum === null ? {kind:"badTag", strangers:core.strangers(text)} : {kind:"ready", sum, event};
+  }
+  const drawn = new Map();
+  function layoutOf(level) {
+    const {event, sum} = status, key = [event.id,event.offset,sum,level].join();
+    if (!drawn.has(key)) {
+      if (drawn.size > 400) drawn.clear();
+      drawn.set(key,core.layout(event,sum,level));
+    }
+    return drawn.get(key);
+  }
+
+  // 概率推算模式各关的标记
+  const boards = () => memo.books.odds;
+  function boardFor(stage) {
+    const fresh = startingBoard(stage), board = memo.mode === "odds" ? boards()[stage] : null;
+    return board ? {...fresh, marks:copy(board.marks), sunk:copy(board.sunk)} : fresh;
+  }
+  // 棋盘每次改动后由 refresh() 调用
+  function onBoard() {
+    if (memo.mode === "odds") {
+      const {stage, marks, sunk} = state;
+      if (Object.keys(marks).length || sunk.length) boards()[stage] = {marks:copy(marks), sunk:copy(sunk)};
+      else delete boards()[stage];
+    }
+    keep();
+  }
+
+  // 黑科技模式下棋盘要画的内容；概率推算模式返回 null。
+  const BLANK = {ready:false, ships:[], owner:new Map()};
+  function sight() {
+    if (memo.mode !== "tech") return null;
+    if (status.kind !== "ready") return BLANK;
+    const {ships} = layoutOf(state.stage), owner = new Map();
+    ships.forEach((cells,i) => cells.forEach(index => owner.set(index,i)));
+    return {ready:true, ships, owner};
+  }
+  const tint = ship => PAINT[ship%PAINT.length];
+
+  function reload(stage = state.stage) {
+    check();
+    state = boardFor(stage);
+    previous = []; future = []; lastStep = null;
+    refresh();
+  }
+  function useMode(next) {
+    if (memo.mode === next) return;
+    // 去概率推算模式时，11 关以后都归到「11~99号海域」；回黑科技模式时接着上次那一关
+    if (memo.mode === "tech") memo.techStage = state.stage;
+    const stage = next === "odds" ? Math.min(state.stage,MERGED)
+      : state.stage === MERGED && memo.techStage > MERGED ? memo.techStage : state.stage;
+    memo.mode = next;
+    mode = "water";
+    reload(stage);
+    setMode("water");
+  }
+
+  // 黑科技模式的棋盘只看不标；还没填标签时，点海面去填标签
+  function tap() {
+    if (status.kind === "none" || status.kind === "badTag") $("chart-tag").focus();
+  }
+
+  const span = cells => `${coord(cells[0])}–${coord(cells.at(-1))}`;
+
+  // 棋盘画完后更新周围的文字和按钮
+  function caption(seen) {
+    const tech = !!seen, ready = !!seen?.ready;
+    $("tab-odds").setAttribute("aria-pressed",String(!tech));
+    $("tab-tech").setAttribute("aria-pressed",String(tech));
+    $("board-scroll").classList.toggle("charted",tech);
+    $("chart-bar").hidden = !tech;
+    document.querySelector(".legend").hidden = tech;
+    document.querySelector(".notice-row").hidden = tech;
+    $("sunk-panel").hidden = tech;
+    mobileHistory.hidden = tech;
+    document.querySelector(".play .result").hidden = tech && !ready;
+    $("chart-actions").hidden = !ready;
+    $("sea-prompt").hidden = !tech || ready;
+    if (!tech) return;
+    if (!ready) {
+      $("sea-prompt").textContent = tr(status.kind === "pending" ? "这一期的时间和布局还没公布，公布后会在这里更新。点这里先用概率推算模式。" : "填入玩家标签，马上显示全部潜艇。");
+      return;
+    }
+    const chips = seen.ships.map((cells,i) => {
+      const chip = document.createElement("span");
+      chip.className = "boat-chip";
+      chip.style.setProperty("--boat",tint(i));
+      chip.dir = "ltr";
+      chip.textContent = span(cells);
+      return chip;
+    });
+    $("recommend").replaceChildren(...chips);
+    $("recommend").setAttribute("aria-label",tr("潜艇位置"));
+    $("status").textContent = "";
+    $("chart-next").disabled = state.stage >= lastStage();
+  }
+
+  const cjk = () => ["zh","zh-Hant","ja","ko"].includes(language);
+  function eventName({month, from, to}) {
+    const locale = ({zh:"zh-CN","zh-Hant":"zh-TW"}[language] ?? language)+"-u-ca-gregory-nu-latn";
+    const show = (date,options) => new Intl.DateTimeFormat(locale,{...options,timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"));
+    const day = date => cjk() ? date.slice(5).split("-").map(Number).join("/") : show(date,{month:"numeric",day:"numeric"});
+    // \u2060：起止日期不从中间断行
+    const valid = date => /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date));
+    return tr("国际服{month}声呐活动（{dates}）",{month:show(month+"-01",{year:"numeric",month:cjk() ? "long" : "short"}),
+      dates:valid(from) && valid(to) ? day(from)+"\u2060"+(language === "ja" ? "〜" : cjk() ? "~" : "–")+"\u2060"+day(to) : tr("时间待公布")});
+  }
+  function renderBar() {
+    $("event-select").replaceChildren(...EVENTS.map(event => new Option(eventName(event),event.key)));
+    $("event-select").value = memo.event;
+    $("event-name").textContent = $("event-select").selectedOptions[0]?.text ?? "";
+    const note = $("chart-note"), bad = status.kind === "badTag";
+    note.hidden = status.kind === "ready" || status.kind === "pending";
+    note.textContent = !bad ? tr("在游戏的个人资料里，以 # 开头。") : status.strangers.length
+      ? tr("标签里有不会出现的字符：{chars}",{chars:status.strangers.join(" ")}) : tr("标签长度不对，请再核对一次。");
+    note.classList.toggle("error",bad);
+    $("chart-tag").setAttribute("aria-invalid",String(bad));
+    $("stage-prev").disabled = state.stage <= 1;
+    $("stage-next").disabled = state.stage >= lastStage();
+  }
+  // 左侧舰队用和棋盘一样的颜色
+  function paintFleet() {
+    const seen = sight();
+    if (!seen?.ready) return;
+    [...$("lengths").querySelectorAll(".fleet-icon")].forEach((icon,i) => {
+      const cells = seen.ships[i];
+      if (!cells) return;
+      icon.style.color = tint(i);
+      icon.title = tr("第 {n} 艘",{n:i+1})+" · "+tr("{n} 格",{n:cells.length});
+      icon.setAttribute("aria-label",icon.title);
+    });
+  }
+
+  // 所有海域一览
+  let shown = 12, atlasKey = "";
+  function miniMap({size, ships}) {
+    const hw = 10, hh = 6.8, pad = 5, w = size*2*hw+pad*2, h = size*2*hh+pad*2;
+    const at = (c,r) => [w/2+(c-r)*hw, pad+(c+r)*hh];
+    const points = (...corners) => corners.map(([c,r]) => at(c,r).map(v => v.toFixed(1)).join()).join(" ");
+    let lines = "";
+    for (let i=1;i<size;i++) lines += `M${at(i,0)}L${at(i,size)}M${at(0,i)}L${at(size,i)}`;
+    const subs = ships.map((cells,i) => {
+      const first = cells[0], last = cells.at(-1);
+      const [x1,y1] = at(first%size+.5,Math.floor(first/size)+.5), [x2,y2] = at(last%size+.5,Math.floor(last/size)+.5);
+      return `<path d="M${x1} ${y1}L${x2} ${y2}" class="atlas-rim"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${tint(i)}"/>`;
+    }).join("");
+    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><polygon points="${points([0,0],[size,0],[size,size],[0,size])}" class="atlas-sea"/><path d="${lines}" class="atlas-lines"/><g class="atlas-subs">${subs}</g></svg>`;
+  }
+  function renderAtlas() {
+    const ready = memo.mode === "tech" && status.kind === "ready";
+    $("atlas").hidden = !ready;
+    if (!ready) {atlasKey = ""; return;}
+    const levels = Array.from({length:Math.min(shown,MAX_STAGE)},(_,i) => i+1);
+    const key = [status.event.id,status.event.offset,status.sum,language,state.stage,shown].join("|");
+    if (key === atlasKey) return;
+    atlasKey = key;
+    const focused = document.activeElement?.dataset?.level;
+    $("atlas-list").replaceChildren(...levels.map(level => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "atlas-item";
+      card.dataset.level = level;
+      if (level === state.stage) card.setAttribute("aria-current","true");
+      card.innerHTML = miniMap(layoutOf(level));
+      const label = document.createElement("span");
+      label.textContent = tr("{n}号海域",{n:level});
+      card.append(label);
+      card.onclick = () => {
+        openStage(level);
+        document.querySelector(".play").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+      };
+      return card;
+    }));
+    if (focused) $("atlas-list").querySelector(`[data-level="${focused}"]`)?.focus({preventScroll:true});
+    $("atlas-more").hidden = shown >= MAX_STAGE;
+  }
+  function render() {
+    renderBar();
+    paintFleet();
+    renderAtlas();
+  }
+
+  // 1～100 关按钮板，每行 10 个
+  const picker = $("stage-dialog");
+  function openPicker() {
+    $("stage-grid").replaceChildren(...Array.from({length:MAX_STAGE},(_,i) => {
+      const level = i+1, button = document.createElement("button");
+      button.type = "button";
+      button.dataset.level = level;
+      button.textContent = level;
+      button.setAttribute("aria-label",tr("{n}号海域",{n:level}));
+      if (level === state.stage) button.setAttribute("aria-current","true");
+      return button;
+    }));
+    picker.showModal();
+    $("stage-grid").querySelector("[aria-current]")?.focus({preventScroll:true});
+  }
+  $("stage-open").onclick = openPicker;
+  $("stage-close").onclick = () => picker.close();
+  $("stage-grid").onclick = event => {
+    const level = Number(event.target.closest("[data-level]")?.dataset.level);
+    if (!level) return;
+    picker.close();
+    openStage(level);
+  };
+  picker.addEventListener("click",event => {
+    if (event.target !== picker) return;
+    const {left,right,top,bottom} = picker.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) picker.close();
+  });
+  picker.addEventListener("keydown",event => {
+    event.stopPropagation();
+    const level = Number(event.target.dataset?.level), side = document.documentElement.dir === "rtl" ? -1 : 1;
+    const step = {ArrowLeft:-side,ArrowRight:side,ArrowUp:-10,ArrowDown:10}[event.key];
+    if (!level || !step) return;
+    event.preventDefault();
+    $("stage-grid").querySelector(`[data-level="${level+step}"]`)?.focus();
+  });
+
+  let typing = 0;
+  function useTag(text) {
+    clearTimeout(typing);
+    const same = core.normalize(memo.tag) === core.normalize(text);
+    memo.tag = text;
+    if (same) keep(); else reload();
+  }
+
+  // 手机上撤销按钮和选关放在同一行，给棋盘多留点地方
+  document.querySelector(".topline .actions").append(mobileHistory);
+  $("chart-tag").value = memo.tag;
+  $("chart-tag").oninput = event => {
+    clearTimeout(typing);
+    const text = event.target.value, size = core.normalize(text).length;
+    typing = setTimeout(() => {if (!size || size >= 6) useTag(text);},500);
+  };
+  $("chart-tag").onchange = event => useTag(event.target.value);
+  $("chart-tag").onkeydown = event => {if (event.key === "Enter") event.target.blur();};
+  $("event-select").onchange = event => {memo.event = event.target.value; reload();};
+  $("tab-odds").onclick = () => useMode("odds");
+  $("tab-tech").onclick = () => useMode("tech");
+  $("sea-prompt").onclick = () => {if (status.kind === "pending") useMode("odds"); else $("chart-tag").focus();};
+  $("stage-prev").onclick = () => openStage(state.stage-1);
+  $("stage-next").onclick = () => openStage(state.stage+1);
+  $("chart-next").onclick = () => openStage(state.stage+1);
+  $("chart-restart").onclick = () => {
+    if (!confirm(tr("会清空这个模式下所有海域的标记。要继续吗？"))) return;
+    for (const level of Object.keys(boards())) delete boards()[level];
+    reload(1);
+  };
+  $("atlas-more").onclick = () => {shown += 12; renderAtlas();};
+  document.addEventListener("sonar-language-changed",render);
+
+  check();
+  if (memo.mode === "odds" && state.stage > MERGED) state = boardFor(MERGED);
+  // 概率推算模式下，存档里已有的当前棋盘优先
+  if (memo.mode === "tech" || boards()[state.stage]) state = boardFor(state.stage);
+
+  return {lastStage, sight, tint, boardFor, onBoard, tap, caption, render, core,
+    get status() {return status;}, get events() {return EVENTS;}, get tag() {return memo.tag;},
+    // 给维护入口用：概率推算模式里的标记，以及用新 ID 在本页试看
+    oddsBoards: boards,
+    tryOut(tag, {id, offset}) {
+      const event = EVENTS.find(item => !item.id) ?? EVENTS.at(-1);
+      Object.assign(event,{id,offset});
+      memo.tag = $("chart-tag").value = tag;
+      memo.event = event.key;
+      memo.mode = "tech";
+      reload();
+    }};
+})();
+refresh();
+
+// 维护入口：网址最后加上 ?admin 才会出现，访客看不到。用来确认新一期的活动 ID。
+if (new URLSearchParams(location.search).has("admin")) (() => {
+  const {core} = sonarChart, card = document.createElement("section");
+  card.className = "atlas-wrap";
+  card.innerHTML = `<div class="card keeper">
+    <h2>维护：确认新一期的活动 ID</h2>
+    <ol><li>到「概率推算模式」，先点「清空所有海域的标记」，去掉上一期留下的标记。</li>
+    <li>照着游戏把第 1～4 关打完，每艘都用「击沉」标好。</li>
+    <li>填你自己的玩家标签，点「开始推算」。</li></ol>
+    <div class="keeper-row"><input id="keeper-tag" maxlength="20" autocomplete="off" spellcheck="false" aria-label="玩家标签" placeholder="#2PYLQGRJ"><button type="button" id="keeper-run">开始推算</button></div>
+    <p id="keeper-note" role="status"></p>
+    <div id="keeper-found" hidden><p>把「活动期数」里这一期的那行换成：</p><pre id="keeper-line"></pre>
+    <div class="keeper-row"><button type="button" id="keeper-copy">复制这一行</button><button type="button" id="keeper-try">先在本页试看</button></div></div></div>`;
+  $("atlas").after(card);
+  $("keeper-tag").value = sonarChart.tag;
+  const say = text => {$("keeper-note").textContent = text;};
+  let worker = null, found = null, tag = "";
+
+  function records() {
+    return Object.entries(sonarChart.oddsBoards()).map(([key,board]) => {
+      const level = Number(key), [size,lengths] = core.fleet(level);
+      const {hulls, ring} = geometry({sunk:board.sunk, rows:size, cols:size});
+      const marked = kind => Object.keys(board.marks).filter(i => board.marks[i] === kind).map(Number);
+      return {level, must:[...new Set([...hulls,...marked("hit")])], water:[...new Set([...ring,...marked("water")])], complete:board.sunk.length === lengths.length};
+    });
+  }
+  function finish({count, found:list}, levels) {
+    worker?.terminate();
+    worker = null;
+    $("keeper-run").disabled = false;
+    if (count !== 1) {
+      say(count ? `用了第 ${levels} 关，还剩 ${count.toLocaleString("zh-CN")} 种可能。再打一关并标好，然后重新推算。`
+        : `用了第 ${levels} 关，没有找到能对上的活动 ID。请检查标签和标记，也看看有没有上一期留下的标记。`);
+      return;
+    }
+    [found] = list;
+    const {month="2027-01", from="", to=""} = sonarChart.events.find(event => !event.id) ?? {};
+    say(`用了第 ${levels} 关，活动 ID 是 ${found.id}。`);
+    $("keeper-line").textContent = `  {month:"${month}", from:"${from}", to:"${to}", id:${found.id}${found.offset ? `, offset:${found.offset}` : ""}},`;
+    $("keeper-found").hidden = false;
+  }
+  $("keeper-run").onclick = () => {
+    tag = $("keeper-tag").value;
+    const sum = core.fold(tag), list = records(), levels = list.map(record => record.level).join("、");
+    $("keeper-found").hidden = true;
+    if (sum === null) {say("玩家标签不对，请再核对一次。"); return;}
+    if (!list.length) {say("概率推算模式里还没有标记。先照着游戏标好第 1～4 关。"); return;}
+    const origin = sonarChart.events.filter(event => event.id).at(-1)?.id ?? 100000;
+    $("keeper-run").disabled = true;
+    say("正在推算…");
+    const url = URL.createObjectURL(new Blob([`${sonarChartCore}\nconst core=sonarChartCore();onmessage=event=>postMessage({done:core.search(event.data,percent=>postMessage({percent}))});`],{type:"text/javascript"}));
+    worker = new Worker(url);
+    URL.revokeObjectURL(url);
+    worker.onmessage = ({data}) => {if (data.done) finish(data.done,levels); else say(`正在推算… ${data.percent}%`);};
+    worker.onerror = () => {$("keeper-run").disabled = false; say("推算没有完成，请再点一次「开始推算」。");};
+    worker.postMessage({sum, origin, records:list});
+  };
+  $("keeper-copy").onclick = async () => {
+    try {await navigator.clipboard.writeText($("keeper-line").textContent); say("已复制。");}
+    catch {getSelection().selectAllChildren($("keeper-line")); say("已选中这一行，请按 Ctrl+C 复制。");}
+  };
+  $("keeper-try").onclick = () => {
+    sonarChart.tryOut(tag,found);
+    say("已切到黑科技模式试看。换到后面的关卡和游戏对一对，刷新页面就会恢复原样。");
+  };
+})();
+
+</script>
 <script>// 填好后随站点一起发布。这里只放公开的接口地址和表单编号。
 window.SONAR_SERVICES = {
   // 例如 https://sonar-guestbook.YOUR-SUBDOMAIN.workers.dev/messages
@@ -1946,5 +2595,5 @@ window.SONAR_SERVICES = {
   formspreeId: "mqpqqned"
 };
 
-</script><script src="./settings.js"></script><script src="./community.js?v=F5.3.1"></script>
+</script><script src="./settings.js"></script><script src="./community.js?v=F6.1.2"></script>
 </body></html>
