@@ -417,7 +417,7 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 #invalid-close:hover{background:#951d16}
 @media(max-width:450px){.invalid-actions button{flex:1 1 100%}.invalid-head{padding:15px 16px 12px}.invalid-body{padding:14px 16px 2px}.invalid-actions{padding:12px 16px 16px}}
 </style>
-<script defer src="./boom-stats.js"></script><style>
+<script defer src="./boom-stats.js?v=F6.1.5"></script><style>
 /* 两种模式：切换、期数和标签、潜艇颜色、选关按钮板、所有海域一览 */
 [hidden]{display:none!important}
 .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:#eaf3ee}
@@ -442,6 +442,11 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 .chart-field input::placeholder{color:#7d958d;font-weight:400}
 .chart-field input[aria-invalid=true]{border-color:#b3261e}
 .event-box:focus-within,.chart-field input:focus-visible{outline:3px solid #167e78;outline-offset:1px}
+/* 问号按钮比文字高一点，用负边距抵消，两个输入框才对得齐；::after 把可点范围放大 */
+.tag-head{display:flex;align-items:center;gap:7px}
+#tag-help{position:relative;flex:none;width:22px;height:22px;min-height:0;margin-block:-3px;padding:0;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;font-weight:800;line-height:22px;text-align:center}
+#tag-help:hover:enabled{background:#0c4a3c}
+#tag-help::after{content:"";position:absolute;inset:-12px -14px -5px}
 .chart-note{flex:1 1 100%;margin:-3px 0 0;font-size:13px;color:var(--muted)}
 .chart-note.error{color:#9f2c2c}
 
@@ -449,8 +454,15 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 .stage-picker #stage-open,.stage-picker #stage-select{min-height:36px;padding:4px 12px;font-size:15px;font-weight:700}
 .stage-picker [hidden]{display:none}
 #stage-open::after{content:"";display:inline-block;width:7px;height:7px;margin-inline-start:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
-#stage-dialog{padding:0;border:1px solid var(--line);border-radius:16px;background:#fbfdfb;color:var(--ink);width:min(560px,calc(100% - 16px));max-width:none;max-height:calc(100% - 16px);box-shadow:0 20px 70px #061f2570}
-#stage-dialog::backdrop{background:rgba(9,36,40,.56)}
+#stage-dialog,#tag-dialog{padding:0;border:1px solid var(--line);border-radius:16px;background:#fbfdfb;color:var(--ink);width:min(560px,calc(100% - 16px));max-width:none;max-height:calc(100% - 16px);box-shadow:0 20px 70px #061f2570}
+#stage-dialog::backdrop,#tag-dialog::backdrop{background:rgba(9,36,40,.56)}
+#tag-dialog{width:min(460px,calc(100% - 24px))}
+.tag-guide{overflow:auto;padding:16px 20px 20px;font-size:16px;line-height:1.6}
+.tag-guide ol{display:grid;gap:14px;margin:0;padding:0;list-style:none;counter-reset:step}
+.tag-guide li{position:relative;padding-inline-start:38px;counter-increment:step}
+.tag-guide li::before{content:counter(step);position:absolute;inset-inline-start:0;top:0;width:26px;height:26px;border-radius:50%;background:#dcebe3;color:var(--accent);font-size:14px;font-weight:800;line-height:26px;text-align:center}
+.tag-sample{display:block;width:fit-content;margin-top:7px;padding:4px 14px;border-radius:9px;background:#123f7c;color:#fff;font-size:17px;letter-spacing:.05em}
+.tag-guide p{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 #stage-close{height:36px;width:36px;flex-shrink:0;display:grid;place-items:center;padding:0;font:24px/1 system-ui,sans-serif}
 .stage-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;padding:14px 16px 16px}
 .stage-grid button{aspect-ratio:1;min-width:0;min-height:0;padding:0;border:1px solid #b9d2c7;border-radius:8px;background:#f1f8f4;color:var(--ink);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -472,6 +484,7 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 .sea.charted .cell.target{background:color-mix(in srgb,var(--boat) 42%,transparent);border:2px solid var(--boat);box-shadow:0 0 9px color-mix(in srgb,var(--boat) 65%,transparent)}
 .scene #sea-prompt{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:min(78%,360px);padding:14px 20px;border:1px solid #ffffff8c;border-radius:14px;background:#0a3344e6;color:#fff;font-size:16px;font-weight:700;line-height:1.55;text-wrap:balance;box-shadow:0 8px 26px #001c2b99}
 .scene #sea-prompt:hover{background:#0f465c}
+.scene #sea-prompt:lang(zh){word-break:keep-all;overflow-wrap:anywhere}
 
 .atlas-wrap{max-width:1160px;margin:0 auto;padding:0 clamp(12px,3vw,32px) 30px}
 .atlas-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
@@ -535,7 +548,7 @@ html:lang(zh-Hant) body{font-family:"PingFang TC","Microsoft JhengHei","Noto San
 <header class="mast"><div class="mast-inner">
   <h1 class="sonar-title" dir="auto"><span>海岛奇兵</span><br><span>声呐小助手</span></h1>
   <div class="help-tools">
-    <span id="guide-credit">版本号：F6.1.3
+    <span id="guide-credit">版本号：F6.1.5
 作者：家恩宝贝
 助理1：GPT-6.3 Astra
 助理2：Claude Opus 5.6</span>
@@ -563,11 +576,11 @@ html:lang(zh-Hant) body{font-family:"PingFang TC","Microsoft JhengHei","Noto San
   <section class="card play" aria-labelledby="board-title">
     <div class="mode-tabs" role="group" aria-label="两种模式">
       <button type="button" id="tab-odds" aria-pressed="true"><strong>概率推算模式</strong><small>不用标签，边打边算下一发</small></button>
-      <button type="button" id="tab-tech" aria-pressed="false"><strong>黑科技模式</strong><small>填标签，直接看清全部潜艇</small></button>
+      <button type="button" id="tab-tech" aria-pressed="false"><strong>透视模式</strong><small>填标签，直接看清全部潜艇</small></button>
     </div>
     <div class="chart-bar" id="chart-bar" hidden>
       <label class="chart-field event"><span>活动期数</span><span class="event-box"><b id="event-name"></b><select id="event-select" aria-label="活动期数"></select></span></label>
-      <label class="chart-field tag"><span>玩家标签</span><input id="chart-tag" placeholder="#2PYLQGRJ" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr"></label>
+      <div class="chart-field tag"><span class="tag-head"><label for="chart-tag">玩家标签</label><button type="button" id="tag-help" aria-haspopup="dialog" aria-controls="tag-dialog" aria-label="怎么找到玩家标签？" title="怎么找到玩家标签？">?</button></span><input id="chart-tag" placeholder="#2PYLQGRJ" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr"></div>
       <p class="chart-note" id="chart-note" role="status"></p>
     </div>
     <div class="topline"><div class="board-context"><h2 id="board-title">探索棋盘</h2><div class="stage-picker">
@@ -635,6 +648,10 @@ html:lang(zh-Hant) body{font-family:"PingFang TC","Microsoft JhengHei","Noto San
   <div class="guide-heading"><h2 id="stage-title">选择海域</h2><button type="button" id="stage-close" aria-label="关闭">×</button></div>
   <div class="stage-grid" id="stage-grid"></div>
 </dialog>
+<dialog id="tag-dialog" aria-labelledby="tag-title">
+  <div class="guide-heading"><h2 id="tag-title">怎么找到玩家标签？</h2><button type="button" id="tag-close" aria-label="关闭">×</button></div>
+  <div class="tag-guide"><ol><li>打开《海岛奇兵》，点左上角自己的名字。</li><li><span>玩家标签会弹出来，就是 # 开头的那串字母和数字。</span><b class="tag-sample" dir="ltr">#2PYLQGRJ</b></li><li>再回到这里填进去。不填 # 也可以，大小写都行。</li></ol><p>标签不是密码，别人知道了也登录不了你的账号。它只在你的浏览器里用来计算，不会上传。</p></div>
+</dialog>
 <dialog id="invalid-dialog" aria-labelledby="invalid-title" aria-describedby="invalid-summary">
   <div class="invalid-head"><span class="invalid-icon" aria-hidden="true">!</span><h2 id="invalid-title">游戏里不会出现这样的棋盘</h2></div>
   <div class="invalid-body">
@@ -654,8 +671,8 @@ html:lang(zh-Hant) body{font-family:"PingFang TC","Microsoft JhengHei","Noto San
     <button type="button" id="invalid-close" autofocus><span class="invalid-revert">我知道了，撤回这一步</span><span class="invalid-plain" hidden>我知道了，去改正</span></button>
   </div>
 </dialog>
-<script src="languages.js?v=F6.1.3"></script><script src="language.js?v=F6.1.3"></script><script>(() => {
-  const copy = {"zh":{"guide":"使用说明","faq":"常见问题","close":"关闭","credit":"版本号：F6.1.3\n作者：家恩宝贝\n助理1：GPT-6.3 Astra\n助理2：Claude Opus 5.6","sections":[["两种模式",["概率推算模式","不用填标签。把每一发的结果标在棋盘上，助手会算出下一发最容易命中的格子。"],["黑科技模式","选好活动期数，填入玩家标签，棋盘会直接显示每艘潜艇的位置，每艘一种颜色。标签只保存在这个浏览器里，不会上传。"]],["选择当前海域",["概率推算模式","从下拉菜单选关。11 号海域起潜艇配置都一样，所以合并成「11~99号海域」一项。打下一关前，先点「清空」去掉上一关的标记。"],["黑科技模式","点海域名称会出现 1～100 关的按钮，直接点要打的那一关。"]],["记录每一发的结果",["空水","鱼雷没打中，就选「空水」，再点那一格。"],["命中","打中了潜艇，但游戏还没提示击沉，就把打中的格子逐个标成「命中」。"],["击沉","游戏提示击沉后，先后点潜艇的两端。两端要在同一行或同一列。高亮的格子没问题，就点「确认击沉」。确认前可以改点另一端，点「取消选取」则从头选起。"],["取消标记","选着「空水」或「命中」时，再点一次同一格就能取消，也可以点「撤销」。"]],["看懂棋盘和推荐",["缩放棋盘","手机用两指缩放，电脑用滚轮缩放。变的只有棋盘大小，海面和按钮不动。B3 就是 B 列第 3 行。"],["颜色和边框","未知格上的数字是命中率，四舍五入到整数。金框标出命中率最高的格子，并列时全部标出。「空水」包括你标记的落空位置，以及已击沉潜艇周围自动排除的格子。"],["推荐探索","棋盘下方会列出命中率最高的格子。有并列的，任选一个就行，打完把结果标上去。"],["显示百分比","勾选后，每格都会显示命中率。不勾选时，看颜色深浅也能比较。金框一直都在。"]],["修改记录或重新开始",["已击沉","每确认击沉一艘，就会扣掉一艘同样长度的潜艇。点「修正」可以重选第二个端点。想改第一个端点，先移除这条记录，再重新标记。"],["↶ / ↷","撤销上一步，或把刚撤销的恢复回来。键盘上按 Ctrl 或 ⌘ 加 Z 是撤销，再加 Shift 就是恢复。Windows 也可以按 Ctrl+Y 恢复。"],["清空","清掉这一局的标记和击沉记录，潜艇设置会保留。点错了，马上撤销就行。"]],["保存进度",["自动保存","当前棋盘会自动保存在这个浏览器里。"]],["留言与建议",["留言板","在页面底部填写昵称和留言，点「发表留言」，所有人都能看到。「刷新」会读取最新留言，「查看更多」可以翻看更早的留言。"],["联系我","点页首的「联系我」，写下你的建议。称呼和联系方式都可以不填。点「发送建议」后，只有作者能看到。"]]],"questions":[["黑科技模式显示的位置和游戏不一样怎么办？","先核对玩家标签有没有填错，再看选的活动期数和海域是不是正在打的这一个。"],["一个格子的命中率是怎么算的？","助手会找出所有符合潜艇设置和标记的布局，每一种的可能性都算一样大。比如 20 种布局里有 8 种在 B3 有潜艇，B3 的命中率就是 40%。两艘长度相同的潜艇互换位置，不算新的布局。"],["「精确」「近似」和 0% 分别是什么意思？","「精确」是把所有可能的布局都算了一遍。海域大、组合太多时，会改用抽样来估算，也就是「近似」。样本少的时候，推荐可能会变来变去。近似的 0% 只说明这次抽到的样本里，这一格没有潜艇。"],["为什么已击沉潜艇的周围会自动标成空水？","潜艇之间至少隔一格，斜着也一样。所以确认击沉后，周围一圈会自动排除。位置标错了，可以在「已击沉」列表里修正或移除。"],["为什么「确认击沉」点不了？","两个端点要是同一行或同一列的不同格子，长度也要和一艘还没击沉的潜艇相同。潜艇不能穿过空水，也不能紧挨着另一艘已击沉的潜艇。原因会显示在棋盘上方。"],["显示「没有符合标记的布局」或「暂时无法估算」怎么办？","没有符合的布局时，先核对开局的潜艇，再检查「空水」「命中」「击沉」有没有标错。每艘还没击沉的潜艇，至少要有一格没被打中。暂时无法估算，说明还没找到完整的布局。把游戏里的新结果标上去，就会重新计算。"],["会连接我的游戏账号，或者替我发射鱼雷吗？","不会。鱼雷由你在游戏里发射，结果也由你自己标在这里。所有计算都在你的设备上完成，不用登录账号，不用安装插件，也不会读取游戏画面。"],["想让作者私下回复，联系方式填在哪里？","打开「联系我」，填在联系方式那一栏。建议和联系方式只有作者能看到。页面底部的留言板则所有人都能看到。"]]}};
+<script src="languages.js?v=F6.1.5"></script><script src="language.js?v=F6.1.5"></script><script>(() => {
+  const copy = {"zh":{"guide":"使用说明","faq":"常见问题","close":"关闭","credit":"版本号：F6.1.5\n作者：家恩宝贝\n助理1：GPT-6.3 Astra\n助理2：Claude Opus 5.6","sections":[["两种模式",["概率推算模式","不用填标签。把每一发的结果标在棋盘上，助手会算出下一发最容易命中的格子。"],["透视模式","选好活动期数，填入玩家标签，棋盘会直接显示每艘潜艇的位置，每艘一种颜色。标签只保存在这个浏览器里，不会上传。"]],["选择当前海域",["概率推算模式","从下拉菜单选关。11 号海域起潜艇配置都一样，所以合并成「11~99号海域」一项。打下一关前，先点「清空」去掉上一关的标记。"],["透视模式","点海域名称会出现 1～100 关的按钮，直接点要打的那一关。"]],["记录每一发的结果",["空水","鱼雷没打中，就选「空水」，再点那一格。"],["命中","打中了潜艇，但游戏还没提示击沉，就把打中的格子逐个标成「命中」。"],["击沉","游戏提示击沉后，先后点潜艇的两端。两端要在同一行或同一列。高亮的格子没问题，就点「确认击沉」。确认前可以改点另一端，点「取消选取」则从头选起。"],["取消标记","选着「空水」或「命中」时，再点一次同一格就能取消，也可以点「撤销」。"]],["看懂棋盘和推荐",["缩放棋盘","手机用两指缩放，电脑用滚轮缩放。变的只有棋盘大小，海面和按钮不动。B3 就是 B 列第 3 行。"],["颜色和边框","未知格上的数字是命中率，四舍五入到整数。金框标出命中率最高的格子，并列时全部标出。「空水」包括你标记的落空位置，以及已击沉潜艇周围自动排除的格子。"],["推荐探索","棋盘下方会列出命中率最高的格子。有并列的，任选一个就行，打完把结果标上去。"],["显示百分比","勾选后，每格都会显示命中率。不勾选时，看颜色深浅也能比较。金框一直都在。"]],["修改记录或重新开始",["已击沉","每确认击沉一艘，就会扣掉一艘同样长度的潜艇。点「修正」可以重选第二个端点。想改第一个端点，先移除这条记录，再重新标记。"],["↶ / ↷","撤销上一步，或把刚撤销的恢复回来。键盘上按 Ctrl 或 ⌘ 加 Z 是撤销，再加 Shift 就是恢复。Windows 也可以按 Ctrl+Y 恢复。"],["清空","清掉这一局的标记和击沉记录，潜艇设置会保留。点错了，马上撤销就行。"]],["保存进度",["自动保存","当前棋盘会自动保存在这个浏览器里。"]],["留言与建议",["留言板","在页面底部填写昵称和留言，点「发表留言」，所有人都能看到。「刷新」会读取最新留言，「查看更多」可以翻看更早的留言。"],["联系我","点页首的「联系我」，写下你的建议。称呼和联系方式都可以不填。点「发送建议」后，只有作者能看到。"]]],"questions":[["透视模式显示的位置和游戏不一样怎么办？","先核对玩家标签有没有填错，再看选的活动期数和海域是不是正在打的这一个。"],["一个格子的命中率是怎么算的？","助手会找出所有符合潜艇设置和标记的布局，每一种的可能性都算一样大。比如 20 种布局里有 8 种在 B3 有潜艇，B3 的命中率就是 40%。两艘长度相同的潜艇互换位置，不算新的布局。"],["「精确」「近似」和 0% 分别是什么意思？","「精确」是把所有可能的布局都算了一遍。海域大、组合太多时，会改用抽样来估算，也就是「近似」。样本少的时候，推荐可能会变来变去。近似的 0% 只说明这次抽到的样本里，这一格没有潜艇。"],["为什么已击沉潜艇的周围会自动标成空水？","潜艇之间至少隔一格，斜着也一样。所以确认击沉后，周围一圈会自动排除。位置标错了，可以在「已击沉」列表里修正或移除。"],["为什么「确认击沉」点不了？","两个端点要是同一行或同一列的不同格子，长度也要和一艘还没击沉的潜艇相同。潜艇不能穿过空水，也不能紧挨着另一艘已击沉的潜艇。原因会显示在棋盘上方。"],["显示「没有符合标记的布局」或「暂时无法估算」怎么办？","没有符合的布局时，先核对开局的潜艇，再检查「空水」「命中」「击沉」有没有标错。每艘还没击沉的潜艇，至少要有一格没被打中。暂时无法估算，说明还没找到完整的布局。把游戏里的新结果标上去，就会重新计算。"],["会连接我的游戏账号，或者替我发射鱼雷吗？","不会。鱼雷由你在游戏里发射，结果也由你自己标在这里。所有计算都在你的设备上完成，不用登录账号，不用安装插件，也不会读取游戏画面。"],["想让作者私下回复，联系方式填在哪里？","打开「联系我」，填在联系方式那一栏。建议和联系方式只有作者能看到。页面底部的留言板则所有人都能看到。"]]}};
   const dialog = document.getElementById("guide-dialog");
   const content = document.getElementById("guide-content");
   const title = document.getElementById("guide-title");
@@ -2226,7 +2243,7 @@ function sonarChartCore() {
 
 // 两种模式：
 //   odds  概率推算模式。不用标签，按标记推算下一发，就是原来的助手。
-//   tech  黑科技模式。选活动期数、填玩家标签，直接显示每艘潜艇。
+//   tech  透视模式。选活动期数、填玩家标签，直接显示每艘潜艇。
 // 和棋盘脚本共用 state、commit、refresh、openStage 等。标记只有概率推算模式才有。
 window.sonarChart = (() => {
   const core = sonarChartCore();
@@ -2240,7 +2257,7 @@ window.sonarChart = (() => {
       id:integer(event.id,1,core.MAX_ID) ? event.id : 0, offset:integer(event.offset,-2,2) ? event.offset : 0}));
   const newest = EVENTS.filter(event => event.id).at(-1)?.key ?? EVENTS[0]?.key ?? "";
 
-  // 概率推算模式只分到第 11 项（11~99号海域），黑科技模式逐关到 100。
+  // 概率推算模式只分到第 11 项（11~99号海域），透视模式逐关到 100。
   const MERGED = 11, lastStage = () => memo.mode === "tech" ? MAX_STAGE : MERGED;
   const memo = {mode:"odds", tag:"", event:newest, newest, techStage:1, books:{odds:{}}};
   try {
@@ -2291,7 +2308,7 @@ window.sonarChart = (() => {
     keep();
   }
 
-  // 黑科技模式下棋盘要画的内容；概率推算模式返回 null。
+  // 透视模式下棋盘要画的内容；概率推算模式返回 null。
   const BLANK = {ready:false, ships:[], owner:new Map()};
   function sight() {
     if (memo.mode !== "tech") return null;
@@ -2310,7 +2327,7 @@ window.sonarChart = (() => {
   }
   function useMode(next) {
     if (memo.mode === next) return;
-    // 去概率推算模式时，11 关以后都归到「11~99号海域」；回黑科技模式时接着上次那一关
+    // 去概率推算模式时，11 关以后都归到「11~99号海域」；回透视模式时接着上次那一关
     if (memo.mode === "tech") memo.techStage = state.stage;
     const stage = next === "odds" ? Math.min(state.stage,MERGED)
       : state.stage === MERGED && memo.techStage > MERGED ? memo.techStage : state.stage;
@@ -2320,7 +2337,7 @@ window.sonarChart = (() => {
     setMode("water");
   }
 
-  // 黑科技模式的棋盘只看不标；还没填标签时，点海面去填标签
+  // 透视模式的棋盘只看不标；还没填标签时，点海面去填标签
   function tap() {
     if (status.kind === "none" || status.kind === "badTag") $("chart-tag").focus();
   }
@@ -2376,7 +2393,7 @@ window.sonarChart = (() => {
     $("event-name").textContent = $("event-select").selectedOptions[0]?.text ?? "";
     const note = $("chart-note"), bad = status.kind === "badTag";
     note.hidden = status.kind === "ready" || status.kind === "pending";
-    note.textContent = !bad ? tr("在游戏的个人资料里，以 # 开头。") : status.strangers.length
+    note.textContent = !bad ? tr("点游戏左上角自己的名字就能看到，以 # 开头。") : status.strangers.length
       ? tr("标签里不会有这些字符：{chars}",{chars:status.strangers.join(" ")}) : tr("标签长度不对，请再核对一次。");
     note.classList.toggle("error",bad);
     $("chart-tag").setAttribute("aria-invalid",String(bad));
@@ -2439,7 +2456,23 @@ window.sonarChart = (() => {
     if (focused) $("atlas-list").querySelector(`[data-level="${focused}"]`)?.focus({preventScroll:true});
     $("atlas-more").hidden = shown >= MAX_STAGE;
   }
+  // 访客统计：只报告「用标签查了一次」，不带标签。停留 3 秒才算，免得把还没输完的标签也算进去；
+  // 同一次打开页面里，同一个标签只算一次。维护入口里的试看不算。
+  const counted = new Set(), upkeep = new URLSearchParams(location.search).has("admin");
+  let settling = 0, waiting = "";
+  function countUse() {
+    const text = memo.mode === "tech" && status.kind === "ready" && !upkeep ? core.normalize(memo.tag) : "";
+    if (text === waiting) return;
+    clearTimeout(settling);
+    waiting = text;
+    if (!text || counted.has(text)) return;
+    settling = setTimeout(() => {
+      counted.add(text);
+      document.dispatchEvent(new Event("sonar-tag-used"));
+    },3000);
+  }
   function render() {
+    countUse();
     renderBar();
     paintFleet();
     renderAtlas();
@@ -2468,11 +2501,15 @@ window.sonarChart = (() => {
     picker.close();
     openStage(level);
   };
-  picker.addEventListener("click",event => {
-    if (event.target !== picker) return;
-    const {left,right,top,bottom} = picker.getBoundingClientRect();
-    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) picker.close();
-  });
+  // 点窗口外面也能关掉
+  function closeOutside(dialog) {
+    dialog.addEventListener("click",event => {
+      if (event.target !== dialog) return;
+      const {left,right,top,bottom} = dialog.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+    });
+  }
+  closeOutside(picker);
   picker.addEventListener("keydown",event => {
     event.stopPropagation();
     const level = Number(event.target.dataset?.level), side = document.documentElement.dir === "rtl" ? -1 : 1;
@@ -2481,6 +2518,13 @@ window.sonarChart = (() => {
     event.preventDefault();
     $("stage-grid").querySelector(`[data-level="${level+step}"]`)?.focus();
   });
+
+  // 「玩家标签」旁边的问号：说明在游戏里哪儿能看到标签
+  const tagDialog = $("tag-dialog");
+  $("tag-help").onclick = () => tagDialog.showModal();
+  $("tag-close").onclick = () => tagDialog.close();
+  closeOutside(tagDialog);
+  tagDialog.addEventListener("keydown",event => event.stopPropagation());
 
   let typing = 0;
   function useTag(text) {
@@ -2598,7 +2642,7 @@ if (new URLSearchParams(location.search).has("admin")) (() => {
   };
   $("keeper-try").onclick = () => {
     sonarChart.tryOut(tag,found);
-    say("已切到黑科技模式试看。换到后面的关卡和游戏对一对，刷新页面就会恢复原样。");
+    say("已切到透视模式试看。换到后面的关卡和游戏对一对，刷新页面就会恢复原样。");
   };
 })();
 
@@ -2611,5 +2655,5 @@ window.SONAR_SERVICES = {
   formspreeId: "mqpqqned"
 };
 
-</script><script src="./settings.js"></script><script src="./community.js?v=F6.1.3"></script>
+</script><script src="./settings.js"></script><script src="./community.js?v=F6.1.5"></script>
 </body></html>
