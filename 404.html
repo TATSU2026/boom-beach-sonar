@@ -14,7 +14,8 @@
   try { path = decodeURIComponent(path); } catch (e) {}
   if (path.normalize) path = path.normalize("NFKC");
   var key = path.toLowerCase().replace(/[^a-z]/g, "");
-  var target = key.indexOf("plan") >= 0 ? "/boom-planner/"
+  var target = key.indexOf("engrav") >= 0 ? "/boom-engraving/"
+    : key.indexOf("plan") >= 0 ? "/boom-planner/"
     : /sonar|beach|boom/.test(key) ? "/boom-beach-sonar/" : "";
   if (target && location.pathname !== target) location.replace(target + location.search + location.hash);
 })();
@@ -35,6 +36,7 @@ a span{display:block;font-weight:400;font-size:13px;color:#cfe3dc;overflow-wrap:
   <p>Page not found. Please choose a tool:</p>
   <a href="/boom-beach-sonar/">海岛奇兵 声呐小助手 · Sonar Helper<span>tatsu2026.github.io/boom-beach-sonar/</span></a>
   <a href="/boom-planner/">精英队长抽选规划器 · Draft Planner<span>tatsu2026.github.io/boom-planner/</span></a>
+  <a href="/boom-engraving/">雕刻小助手 · Engraving Helper（中文）<span>tatsu2026.github.io/boom-engraving/</span></a>
   <p class="tip">手动输入网址时，请全部用小写英文字母和半角减号「-」。</p>
 </main>
 </body>

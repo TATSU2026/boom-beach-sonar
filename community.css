@@ -60,11 +60,11 @@
    A fixed layer is used instead of background-attachment:fixed, which stutters on iPhones. */
 html body{background:#0a3a66}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
- background:url("sea-bg.jpg?v=F6.1.8") 50% 50%/cover no-repeat}
+ background:url("sea-bg.jpg?v=F6.1.9") 50% 50%/cover no-repeat}
 .fan-note{padding:0 16px 22px;text-align:center;font-size:13px}
 .fan-note a{color:#e4f3ff;text-underline-offset:3px;text-shadow:0 1px 3px #04203a}
 .mast,.contact-mast{background:linear-gradient(180deg,#062a3df0,#0a4459d9)}
-.mast button,.help-tools .contact-link,.contact-back,.contact-bar select,.help-tools>.locale-menu>summary,.locale-menu section,.other-tools>a{background:#0f4a60}
+.mast button,.help-tools .contact-link,.contact-back,.contact-bar select,.help-tools>.locale-menu>summary,.locale-menu section,.other-tools>div{background:#0f4a60}
 .mast button:hover:enabled,.help-tools .contact-link:hover,.contact-back:hover,.locale-menu section button:is(:focus-visible,:hover,[aria-pressed=true]){background:#1b6480}
 .card,.contact-card{border-color:#fff;box-shadow:0 6px 18px #03203a4d}
 @media print{body::before{display:none}}
