@@ -417,7 +417,7 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 #invalid-close:hover{background:#951d16}
 @media(max-width:450px){.invalid-actions button{flex:1 1 100%}.invalid-head{padding:15px 16px 12px}.invalid-body{padding:14px 16px 2px}.invalid-actions{padding:12px 16px 16px}}
 </style>
-<script defer src="./boom-stats.js?v=F6.1.9"></script><style>
+<script defer src="./boom-stats.js?v=F6.2.0"></script><style>
 /* 两种模式：切换、期数和标签、潜艇颜色、选关按钮板、所有海域一览 */
 [hidden]{display:none!important}
 .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:#eaf3ee}
@@ -456,8 +456,8 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 .stage-picker #stage-open,.stage-picker #stage-select{min-height:36px;padding:4px 12px;font-size:15px;font-weight:700}
 .stage-picker [hidden]{display:none}
 #stage-open::after{content:"";display:inline-block;width:7px;height:7px;margin-inline-start:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
-#stage-dialog,#tag-dialog{padding:0;border:1px solid var(--line);border-radius:16px;background:#fbfdfb;color:var(--ink);width:min(560px,calc(100% - 16px));max-width:none;max-height:calc(100% - 16px);box-shadow:0 20px 70px #061f2570}
-#stage-dialog::backdrop,#tag-dialog::backdrop{background:rgba(9,36,40,.56)}
+#stage-dialog,#tag-dialog,#drift-dialog{padding:0;border:1px solid var(--line);border-radius:16px;background:#fbfdfb;color:var(--ink);width:min(560px,calc(100% - 16px));max-width:none;max-height:calc(100% - 16px);box-shadow:0 20px 70px #061f2570}
+#stage-dialog::backdrop,#tag-dialog::backdrop,#drift-dialog::backdrop{background:rgba(9,36,40,.56)}
 #tag-dialog{width:min(460px,calc(100% - 24px))}
 .tag-guide{overflow:auto;padding:16px 20px 20px;font-size:16px;line-height:1.6}
 .tag-guide ol{display:grid;gap:14px;margin:0;padding:0;list-style:none;counter-reset:step}
@@ -465,7 +465,7 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 .tag-guide li::before{content:counter(step);position:absolute;inset-inline-start:0;top:0;width:26px;height:26px;border-radius:50%;background:#dcebe3;color:var(--accent);font-size:14px;font-weight:800;line-height:26px;text-align:center}
 .tag-sample{display:block;width:fit-content;margin-top:7px;padding:4px 14px;border-radius:9px;background:#123f7c;color:#fff;font-size:17px;letter-spacing:.05em}
 .tag-guide p{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
-#stage-close{height:36px;width:36px;flex-shrink:0;display:grid;place-items:center;padding:0;font:24px/1 system-ui,sans-serif}
+#stage-close,#drift-close{height:36px;width:36px;flex-shrink:0;display:grid;place-items:center;padding:0;font:24px/1 system-ui,sans-serif}
 .stage-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;padding:14px 16px 16px}
 .stage-grid button{aspect-ratio:1;min-width:0;min-height:0;padding:0;border:1px solid #b9d2c7;border-radius:8px;background:#f1f8f4;color:var(--ink);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .stage-grid button:hover:enabled{background:#d8ebe1}
@@ -498,6 +498,32 @@ details{margin-top:12px;color:var(--muted);font-size:13px}summary{cursor:pointer
 .atlas-lines{fill:none;stroke:#a5dbe3;stroke-opacity:.35;stroke-width:.6}
 .atlas-subs{fill:none;stroke-width:7.5;stroke-linecap:round}
 .atlas-rim{stroke:#fff;stroke-width:10}
+/* 和游戏对不上时，列出几种偏移的图让玩家选。按钮跟在切换海域的后面，放不下时自己换到下一行 */
+#drift-open{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:4px 12px;border:1px solid #9fd0a2;border-radius:7px;background:#eaf7e8;color:#1c5e2b;font-size:14px;font-weight:600}
+#drift-open:hover:enabled{background:#d8efd5}
+.clover{flex:none;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:1.15em;line-height:1}
+#drift-title .clover{margin-inline-end:7px}
+.drift-body .drift-lucky{display:flex;align-items:center;gap:10px;margin:10px 0;padding:9px 13px;border:1px solid #a9d6ab;border-radius:11px;background:#eaf7e8;color:#1c5e2b;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.drift-lucky .clover{font-size:26px}
+.chart-note b{margin-inline-end:.45em;color:#1c5e2b}
+#drift-open[hidden]{display:none}
+.topline.has-drift{gap:0}
+@media(max-width:900px){.has-drift #board-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+#drift-dialog{width:min(720px,calc(100% - 16px))}
+#drift-dialog[open]{display:flex;flex-direction:column}
+.drift-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:14px 20px 18px;font-size:15px;line-height:1.6}
+.drift-body p{text-wrap:pretty}
+.drift-body p+p{margin-top:5px}
+.drift-body .drift-aside{font-size:13px;color:var(--muted)}
+#drift-zone{margin-top:14px;font-size:16px;color:var(--accent)}
+.drift-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:8px 0 12px}
+.drift-list .atlas-item{font-size:14px}
+.drift-list .atlas-item[aria-pressed=true]{outline:3px solid #f2c64f;outline-offset:-1px}
+.drift-list .atlas-item:focus-visible{outline:3px solid #e0a21a;outline-offset:2px}
+.drift-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.drift-foot p{flex:1 1 240px}
+@media(max-width:560px){.drift-body{padding:12px 14px 16px}.drift-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.drift-list .atlas-item{padding:6px}.board-context{gap:6px}#drift-open{padding-inline:6px;font-size:13px}.stage-picker #stage-open{padding-inline:8px;font-size:14px}#stage-open::after{margin-inline-start:6px}#drift-open{gap:3px}}
+@media(max-width:380px){.has-drift .board-context{gap:4px}.has-drift .stage-picker{gap:3px}.has-drift .stage-picker .stage-step{width:32px}.has-drift .stage-picker #stage-open{padding-inline:6px}.has-drift #drift-open{gap:2px;padding-inline:4px}#drift-open .clover{font-size:1em}}
 .keeper ol{margin:8px 0;padding-inline-start:22px;line-height:1.7}
 .keeper-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .keeper input{min-height:38px;padding:5px 10px;border:1px solid #a6c3b7;border-radius:8px;font-size:16px;text-transform:uppercase}
@@ -549,7 +575,7 @@ html:lang(zh-Hant) body{font-family:"PingFang TC","Microsoft JhengHei","Noto San
    A fixed layer is used instead of background-attachment:fixed, which stutters on iPhones. */
 html body{background:#0a3a66}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
- background:url("sea-bg.jpg?v=F6.1.9") 50% 50%/cover no-repeat}
+ background:url("sea-bg.jpg?v=F6.2.0") 50% 50%/cover no-repeat}
 .fan-note{padding:0 16px 22px;text-align:center;font-size:13px}
 .fan-note a{color:#e4f3ff;text-underline-offset:3px;text-shadow:0 1px 3px #04203a}
 .mast,.contact-mast{background:linear-gradient(180deg,#062a3df0,#0a4459d9)}
@@ -563,7 +589,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 <header class="mast"><div class="mast-inner">
   <h1 class="sonar-title" dir="auto"><span>海岛奇兵</span><br><span>声呐小助手</span></h1>
   <div class="help-tools">
-    <span id="guide-credit">版本号：F6.1.9
+    <span id="guide-credit">版本号：F6.2.0
 作者：家恩宝贝
 助理1：GPT-6.3 Astra
 助理2：Claude Opus 5.6</span>
@@ -600,7 +626,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     </div>
     <div class="topline"><div class="board-context"><h2 id="board-title">探索棋盘</h2><div class="stage-picker">
         <button type="button" class="stage-step" id="stage-prev" aria-label="上一关" title="上一关">‹</button><select id="stage-select" aria-label="选择海域"></select><button type="button" id="stage-open" aria-haspopup="dialog" aria-controls="stage-dialog"></button><button type="button" class="stage-step" id="stage-next" aria-label="下一关" title="下一关">›</button>
-      </div></div><div class="actions">
+      </div><button type="button" id="drift-open" aria-haspopup="dialog" aria-controls="drift-dialog"><span class="clover" aria-hidden="true">🍀</span><span>和游戏对不上？</span></button></div><div class="actions">
       
       <button id="reset" type="button">清空</button><div class="history-actions"><button class="history-button" id="undo" type="button" aria-label="撤销" title="撤销（Ctrl+Z）" aria-keyshortcuts="Control+Z">↶</button><button class="history-button" id="redo" type="button" aria-label="恢复刚才撤销的操作" title="恢复刚才撤销的操作（Ctrl+Y）" aria-keyshortcuts="Control+Y">↷</button></div>
     </div></div>
@@ -667,6 +693,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   <div class="guide-heading"><h2 id="tag-title">怎么找到玩家标签？</h2><button type="button" id="tag-close" aria-label="关闭">×</button></div>
   <div class="tag-guide"><ol><li>打开《海岛奇兵》，点左上角自己的名字。</li><li><span>玩家标签会弹出来，就是 # 开头的那串字母和数字。</span><b class="tag-sample" dir="ltr">#2PYLQGRJ</b></li><li>再回到这里填进去。不填 # 也可以，大小写都行。</li></ol><p>标签不是密码，别人知道了也登录不了你的账号。它只在你的浏览器里用来计算，不会上传。</p></div>
 </dialog>
+<dialog id="drift-dialog" aria-labelledby="drift-title">
+  <div class="guide-heading"><h2 id="drift-title"><span class="clover" aria-hidden="true">🍀</span><span>和游戏对不上？</span></h2><button type="button" id="drift-close" aria-label="关闭">×</button></div>
+  <div class="drift-body">
+    <p>先核对一下玩家标签、活动期数和海域。</p>
+    <p class="drift-lucky"><span class="clover" aria-hidden="true">🍀</span><span>都没填错？恭喜你，这是非常稀有的幸运号！</span></p>
+    <p>对照游戏里打中和没打中的格子，点位置一样的那张图。选好后，这个标签在这一期都会按它显示。</p>
+    <h3 id="drift-zone"></h3>
+    <div class="drift-list" id="drift-list" role="group" aria-labelledby="drift-zone"></div>
+    <div class="drift-foot"><p class="drift-aside">没有一样的图？标签可能填错了。这里只支持国际服。</p><button type="button" id="drift-more">显示更多</button></div>
+  </div>
+</dialog>
 <dialog id="invalid-dialog" aria-labelledby="invalid-title" aria-describedby="invalid-summary">
   <div class="invalid-head"><span class="invalid-icon" aria-hidden="true">!</span><h2 id="invalid-title">游戏里不会出现这样的棋盘</h2></div>
   <div class="invalid-body">
@@ -687,8 +724,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   </div>
 </dialog>
 <footer class="fan-note"><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">非官方粉丝作品，与 Supercell 无关</a></footer>
-<script src="languages.js?v=F6.1.9"></script><script src="language.js?v=F6.1.9"></script><script>(() => {
-  const copy = {"zh":{"guide":"使用说明","faq":"常见问题","close":"关闭","credit":"版本号：F6.1.9\n作者：家恩宝贝\n助理1：GPT-6.3 Astra\n助理2：Claude Opus 5.6","sections":[["两种模式",["概率推算模式","不用填标签。把每一发的结果标在棋盘上，助手会算出下一发最容易命中的格子。"],["透视模式","选好活动期数，填入玩家标签，棋盘会直接显示每艘潜艇的位置，每艘一种颜色。标签只保存在这个浏览器里，不会上传。"]],["选择当前海域",["概率推算模式","从下拉菜单选关。11 号海域起潜艇配置都一样，所以合并成「11~99号海域」一项。打下一关前，先点「清空」去掉上一关的标记。"],["透视模式","点海域名称会出现 1～100 关的按钮，直接点要打的那一关。"]],["记录每一发的结果",["空水","鱼雷没打中，就选「空水」，再点那一格。"],["命中","打中了潜艇，但游戏还没提示击沉，就把打中的格子逐个标成「命中」。"],["击沉","游戏提示击沉后，先后点潜艇的两端。两端要在同一行或同一列。高亮的格子没问题，就点「确认击沉」。确认前可以改点另一端，点「取消选取」则从头选起。"],["取消标记","选着「空水」或「命中」时，再点一次同一格就能取消，也可以点「撤销」。"]],["看懂棋盘和推荐",["缩放棋盘","手机用两指缩放，电脑用滚轮缩放。变的只有棋盘大小，海面和按钮不动。B3 就是 B 列第 3 行。"],["颜色和边框","未知格上的数字是命中率，四舍五入到整数。金框标出命中率最高的格子，并列时全部标出。「空水」包括你标记的落空位置，以及已击沉潜艇周围自动排除的格子。"],["推荐探索","棋盘下方会列出命中率最高的格子。有并列的，任选一个就行，打完把结果标上去。"],["显示百分比","勾选后，每格都会显示命中率。不勾选时，看颜色深浅也能比较。金框一直都在。"]],["修改记录或重新开始",["已击沉","每确认击沉一艘，就会扣掉一艘同样长度的潜艇。点「修正」可以重选第二个端点。想改第一个端点，先移除这条记录，再重新标记。"],["↶ / ↷","撤销上一步，或把刚撤销的恢复回来。键盘上按 Ctrl 或 ⌘ 加 Z 是撤销，再加 Shift 就是恢复。Windows 也可以按 Ctrl+Y 恢复。"],["清空","清掉这一局的标记和击沉记录，潜艇设置会保留。点错了，马上撤销就行。"]],["保存进度",["自动保存","当前棋盘会自动保存在这个浏览器里。"]],["留言与建议",["留言板","在页面底部填写昵称和留言，点「发表留言」，所有人都能看到。「刷新」会读取最新留言，「查看更多」可以翻看更早的留言。"],["联系我","点页首的「联系我」，写下你的建议。称呼和联系方式都可以不填。点「发送建议」后，只有作者能看到。"]]],"questions":[["透视模式显示的位置和游戏不一样怎么办？","先核对玩家标签有没有填错，再看选的活动期数和海域是不是正在打的这一个。"],["一个格子的命中率是怎么算的？","助手会找出所有符合潜艇设置和标记的布局，每一种的可能性都算一样大。比如 20 种布局里有 8 种在 B3 有潜艇，B3 的命中率就是 40%。两艘长度相同的潜艇互换位置，不算新的布局。"],["「精确」「近似」和 0% 分别是什么意思？","「精确」是把所有可能的布局都算了一遍。海域大、组合太多时，会改用抽样来估算，也就是「近似」。样本少的时候，推荐可能会变来变去。近似的 0% 只说明这次抽到的样本里，这一格没有潜艇。"],["为什么已击沉潜艇的周围会自动标成空水？","潜艇之间至少隔一格，斜着也一样。所以确认击沉后，周围一圈会自动排除。位置标错了，可以在「已击沉」列表里修正或移除。"],["为什么「确认击沉」点不了？","两个端点要是同一行或同一列的不同格子，长度也要和一艘还没击沉的潜艇相同。潜艇不能穿过空水，也不能紧挨着另一艘已击沉的潜艇。原因会显示在棋盘上方。"],["显示「没有符合标记的布局」或「暂时无法估算」怎么办？","没有符合的布局时，先核对开局的潜艇，再检查「空水」「命中」「击沉」有没有标错。每艘还没击沉的潜艇，至少要有一格没被打中。暂时无法估算，说明还没找到完整的布局。把游戏里的新结果标上去，就会重新计算。"],["会连接我的游戏账号，或者替我发射鱼雷吗？","不会。鱼雷由你在游戏里发射，结果也由你自己标在这里。所有计算都在你的设备上完成，不用登录账号，不用安装插件，也不会读取游戏画面。"],["想让作者私下回复，联系方式填在哪里？","打开「联系我」，填在联系方式那一栏。建议和联系方式只有作者能看到。页面底部的留言板则所有人都能看到。"]]}};
+<script src="languages.js?v=F6.2.0"></script><script src="language.js?v=F6.2.0"></script><script>(() => {
+  const copy = {"zh":{"guide":"使用说明","faq":"常见问题","close":"关闭","credit":"版本号：F6.2.0\n作者：家恩宝贝\n助理1：GPT-6.3 Astra\n助理2：Claude Opus 5.6","sections":[["两种模式",["概率推算模式","不用填标签。把每一发的结果标在棋盘上，助手会算出下一发最容易命中的格子。"],["透视模式","选好活动期数，填入玩家标签，棋盘会直接显示每艘潜艇的位置，每艘一种颜色。标签只保存在这个浏览器里，不会上传。"]],["选择当前海域",["概率推算模式","从下拉菜单选关。11 号海域起潜艇配置都一样，所以合并成「11~99号海域」一项。打下一关前，先点「清空」去掉上一关的标记。"],["透视模式","点海域名称会出现 1～100 关的按钮，直接点要打的那一关。"]],["记录每一发的结果",["空水","鱼雷没打中，就选「空水」，再点那一格。"],["命中","打中了潜艇，但游戏还没提示击沉，就把打中的格子逐个标成「命中」。"],["击沉","游戏提示击沉后，先后点潜艇的两端。两端要在同一行或同一列。高亮的格子没问题，就点「确认击沉」。确认前可以改点另一端，点「取消选取」则从头选起。"],["取消标记","选着「空水」或「命中」时，再点一次同一格就能取消，也可以点「撤销」。"]],["看懂棋盘和推荐",["缩放棋盘","手机用两指缩放，电脑用滚轮缩放。变的只有棋盘大小，海面和按钮不动。B3 就是 B 列第 3 行。"],["颜色和边框","未知格上的数字是命中率，四舍五入到整数。金框标出命中率最高的格子，并列时全部标出。「空水」包括你标记的落空位置，以及已击沉潜艇周围自动排除的格子。"],["推荐探索","棋盘下方会列出命中率最高的格子。有并列的，任选一个就行，打完把结果标上去。"],["显示百分比","勾选后，每格都会显示命中率。不勾选时，看颜色深浅也能比较。金框一直都在。"]],["修改记录或重新开始",["已击沉","每确认击沉一艘，就会扣掉一艘同样长度的潜艇。点「修正」可以重选第二个端点。想改第一个端点，先移除这条记录，再重新标记。"],["↶ / ↷","撤销上一步，或把刚撤销的恢复回来。键盘上按 Ctrl 或 ⌘ 加 Z 是撤销，再加 Shift 就是恢复。Windows 也可以按 Ctrl+Y 恢复。"],["清空","清掉这一局的标记和击沉记录，潜艇设置会保留。点错了，马上撤销就行。"]],["保存进度",["自动保存","当前棋盘会自动保存在这个浏览器里。"]],["留言与建议",["留言板","在页面底部填写昵称和留言，点「发表留言」，所有人都能看到。「刷新」会读取最新留言，「查看更多」可以翻看更早的留言。"],["联系我","点页首的「联系我」，写下你的建议。称呼和联系方式都可以不填。点「发送建议」后，只有作者能看到。"]]],"questions":[["透视模式显示的位置和游戏不一样怎么办？","先核对玩家标签有没有填错，再看选的活动期数和海域是不是正在打的这一个。都没错的话，恭喜你，你的账号是非常稀有的幸运号！点棋盘上方的 🍀 按钮，选出和游戏一样的那张图。"],["一个格子的命中率是怎么算的？","助手会找出所有符合潜艇设置和标记的布局，每一种的可能性都算一样大。比如 20 种布局里有 8 种在 B3 有潜艇，B3 的命中率就是 40%。两艘长度相同的潜艇互换位置，不算新的布局。"],["「精确」「近似」和 0% 分别是什么意思？","「精确」是把所有可能的布局都算了一遍。海域大、组合太多时，会改用抽样来估算，也就是「近似」。样本少的时候，推荐可能会变来变去。近似的 0% 只说明这次抽到的样本里，这一格没有潜艇。"],["为什么已击沉潜艇的周围会自动标成空水？","潜艇之间至少隔一格，斜着也一样。所以确认击沉后，周围一圈会自动排除。位置标错了，可以在「已击沉」列表里修正或移除。"],["为什么「确认击沉」点不了？","两个端点要是同一行或同一列的不同格子，长度也要和一艘还没击沉的潜艇相同。潜艇不能穿过空水，也不能紧挨着另一艘已击沉的潜艇。原因会显示在棋盘上方。"],["显示「没有符合标记的布局」或「暂时无法估算」怎么办？","没有符合的布局时，先核对开局的潜艇，再检查「空水」「命中」「击沉」有没有标错。每艘还没击沉的潜艇，至少要有一格没被打中。暂时无法估算，说明还没找到完整的布局。把游戏里的新结果标上去，就会重新计算。"],["会连接我的游戏账号，或者替我发射鱼雷吗？","不会。鱼雷由你在游戏里发射，结果也由你自己标在这里。所有计算都在你的设备上完成，不用登录账号，不用安装插件，也不会读取游戏画面。"],["想让作者私下回复，联系方式填在哪里？","打开「联系我」，填在联系方式那一栏。建议和联系方式只有作者能看到。页面底部的留言板则所有人都能看到。"]]}};
   const dialog = document.getElementById("guide-dialog");
   const content = document.getElementById("guide-content");
   const title = document.getElementById("guide-title");
@@ -2275,7 +2312,7 @@ window.sonarChart = (() => {
 
   // 概率推算模式只分到第 11 项（11~99号海域），透视模式逐关到 100。
   const MERGED = 11, lastStage = () => memo.mode === "tech" ? MAX_STAGE : MERGED;
-  const memo = {mode:"odds", tag:"", event:newest, newest, techStage:1, books:{odds:{}}};
+  const memo = {mode:"odds", tag:"", event:newest, newest, techStage:1, books:{odds:{}}, drift:{}};
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
     if (saved && typeof saved === "object") {
@@ -2283,6 +2320,7 @@ window.sonarChart = (() => {
       if (typeof saved.tag === "string") memo.tag = saved.tag;
       if (integer(saved.techStage,1,MAX_STAGE)) memo.techStage = saved.techStage;
       if (saved.books?.odds && typeof saved.books.odds === "object") memo.books.odds = saved.books.odds;
+      if (saved.drift && typeof saved.drift === "object") memo.drift = saved.drift;
       // 有新一期上线时改选新的一期，否则沿用访客上次的选择
       if (saved.newest === newest && EVENTS.some(event => event.key === saved.event)) memo.event = saved.event;
     }
@@ -2292,11 +2330,27 @@ window.sonarChart = (() => {
   }
   const chosen = () => EVENTS.find(event => event.key === memo.event);
 
+  // 少数账号的种子和公式差一点（见过的是 +1），同一个账号在一期里每一关都差一样多。
+  // 玩家选过的偏移按「标签@期数」记住：by 是偏移，unsure 表示选的那张图不止一种偏移能对上。
+  const DRIFT_STEP = 2, DRIFT_MAX = 10, DRIFT_KEEP = 60;
+  const driftKey = () => core.normalize(memo.tag)+"@"+memo.event;
+  function driftOf() {
+    const kept = memo.drift[driftKey()];
+    return integer(kept?.by,-DRIFT_MAX,DRIFT_MAX) ? kept : {by:0};
+  }
+  function setDrift(by, unsure) {
+    const key = driftKey();
+    delete memo.drift[key];
+    if (by) memo.drift[key] = unsure ? {by, unsure} : {by};
+    for (const old of Object.keys(memo.drift).slice(0,-DRIFT_KEEP)) delete memo.drift[old];
+    reload();
+  }
+
   let status = {kind:"none"};
   function check() {
-    const event = chosen(), text = core.normalize(memo.tag), sum = core.fold(memo.tag);
+    const event = chosen(), text = core.normalize(memo.tag), sum = core.fold(memo.tag), drift = driftOf();
     status = !event?.id ? {kind:"pending"} : !text ? {kind:"none"}
-      : sum === null ? {kind:"badTag", strangers:core.strangers(text)} : {kind:"ready", sum, event};
+      : sum === null ? {kind:"badTag", strangers:core.strangers(text)} : {kind:"ready", sum, drift, base:event.offset, event:{...event, offset:event.offset+drift.by}};
   }
   const drawn = new Map();
   function layoutOf(level) {
@@ -2372,7 +2426,8 @@ window.sonarChart = (() => {
     $("sunk-panel").hidden = tech;
     mobileHistory.hidden = tech;
     document.querySelector(".play .result").hidden = tech && !ready;
-    $("chart-actions").hidden = !ready;
+    $("chart-actions").hidden = $("drift-open").hidden = !ready;
+    document.querySelector(".topline").classList.toggle("has-drift",ready);
     $("sea-prompt").hidden = !tech || ready;
     if (!tech) return;
     if (!ready) {
@@ -2407,10 +2462,16 @@ window.sonarChart = (() => {
     $("event-select").replaceChildren(...EVENTS.map(event => new Option(eventName(event),event.key)));
     $("event-select").value = memo.event;
     $("event-name").textContent = $("event-select").selectedOptions[0]?.text ?? "";
-    const note = $("chart-note"), bad = status.kind === "badTag";
-    note.hidden = status.kind === "ready" || status.kind === "pending";
-    note.textContent = !bad ? tr("点游戏左上角自己的名字就能看到，以 # 开头。") : status.strangers.length
+    const note = $("chart-note"), bad = status.kind === "badTag", drift = status.drift;
+    note.hidden = status.kind === "pending" || status.kind === "ready" && !drift.by;
+    note.textContent = drift?.by ? tr(drift.unsure ? "那张图对应不止一种偏移，先按「偏移 {n}」显示。后面的海域要是对不上，再选一次。" : "已按「偏移 {n}」显示。",{n:signed(drift.by)})
+      : !bad ? tr("点游戏左上角自己的名字就能看到，以 # 开头。") : status.strangers.length
       ? tr("标签里不会有这些字符：{chars}",{chars:status.strangers.join(" ")}) : tr("标签长度不对，请再核对一次。");
+    if (drift?.by) {
+      const lucky = document.createElement("b");
+      lucky.textContent = "🍀 "+tr("恭喜，这是稀有的幸运号！");
+      note.prepend(lucky);
+    }
     note.classList.toggle("error",bad);
     $("chart-tag").setAttribute("aria-invalid",String(bad));
     $("stage-prev").disabled = state.stage <= 1;
@@ -2472,6 +2533,47 @@ window.sonarChart = (() => {
     if (focused) $("atlas-list").querySelector(`[data-level="${focused}"]`)?.focus({preventScroll:true});
     $("atlas-more").hidden = shown >= MAX_STAGE;
   }
+  // 和游戏对不上：把当前海域在几种偏移下的图列出来，玩家点和游戏一样的那张
+  const driftDialog = $("drift-dialog");
+  let driftReach = DRIFT_STEP;
+  // 用 \u2066…\u2069 包住，阿拉伯语里正负号才不会跑到数字后面
+  const signed = n => "\u2066"+(n > 0 ? "+" : n < 0 ? "−" : "")+Math.abs(n)+"\u2069";
+  function renderDrift() {
+    const level = state.stage, looks = new Map();
+    // 顺序是 0、+1、−1、+2、−2……潜艇位置完全一样的合成一张
+    for (const by of [0,...Array.from({length:driftReach},(_,i) => [i+1,-i-1]).flat()]) {
+      const chart = core.layout({id:status.event.id, offset:status.base+by},status.sum,level);
+      const look = chart.ships.flat().sort((a,b) => a-b).join();
+      if (looks.has(look)) looks.get(look).offsets.push(by); else looks.set(look,{chart, offsets:[by]});
+    }
+    $("drift-zone").textContent = tr("{n}号海域",{n:level});
+    $("drift-list").replaceChildren(...[...looks.values()].map(({chart, offsets}) => {
+      const card = document.createElement("button"), label = document.createElement("span"), now = status.drift.by;
+      card.type = "button";
+      card.className = "atlas-item";
+      card.setAttribute("aria-pressed",String(offsets.includes(now)));
+      card.innerHTML = miniMap(chart);
+      label.textContent = tr("偏移 {n}",{n:offsets.map(signed).join(" / ")});
+      card.append(label);
+      card.onclick = () => {
+        driftDialog.close();
+        if (!offsets.includes(now)) setDrift(offsets[0],offsets.length > 1);
+      };
+      return card;
+    }));
+    $("drift-more").hidden = driftReach >= DRIFT_MAX;
+  }
+  $("drift-open").onclick = () => {
+    if (status.kind !== "ready") return;
+    driftReach = Math.max(DRIFT_STEP,Math.ceil(Math.abs(status.drift.by)/DRIFT_STEP)*DRIFT_STEP);
+    renderDrift();
+    driftDialog.showModal();
+    driftDialog.querySelector(".drift-body").scrollTop = 0;
+  };
+  $("drift-more").onclick = () => {driftReach += DRIFT_STEP; renderDrift();};
+  $("drift-close").onclick = () => driftDialog.close();
+  driftDialog.addEventListener("keydown",event => event.stopPropagation());
+
   // 访客统计：只报告「用标签查了一次」，不带标签。停留 3 秒才算，免得把还没输完的标签也算进去；
   // 同一次打开页面里，同一个标签只算一次。维护入口里的试看不算。
   const counted = new Set(), upkeep = new URLSearchParams(location.search).has("admin");
@@ -2526,6 +2628,7 @@ window.sonarChart = (() => {
     });
   }
   closeOutside(picker);
+  closeOutside(driftDialog);
   picker.addEventListener("keydown",event => {
     event.stopPropagation();
     const level = Number(event.target.dataset?.level), side = document.documentElement.dir === "rtl" ? -1 : 1;
@@ -2632,7 +2735,7 @@ if (new URLSearchParams(location.search).has("admin")) (() => {
     }
     [found] = list;
     const {month="2027-01", from="", to=""} = sonarChart.events.find(event => !event.id) ?? {};
-    say(`用了第 ${levels} 关，活动 ID 是 ${found.id}。`);
+    say(`用了第 ${levels} 关，活动 ID 是 ${found.id}。${found.offset ? "注意：偏移不是 0，可能只是这个账号自己的偏移。换一个账号再推算一次，两次都一样才能发布。" : ""}`);
     $("keeper-line").textContent = `  {month:"${month}", from:"${from}", to:"${to}", id:${found.id}${found.offset ? `, offset:${found.offset}` : ""}},`;
     $("keeper-found").hidden = false;
   }
@@ -2671,5 +2774,5 @@ window.SONAR_SERVICES = {
   formspreeId: "mqpqqned"
 };
 
-</script><script src="./settings.js"></script><script src="./community.js?v=F6.1.9"></script>
+</script><script src="./settings.js"></script><script src="./community.js?v=F6.2.0"></script>
 </body></html>
