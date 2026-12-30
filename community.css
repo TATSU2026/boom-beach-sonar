@@ -45,7 +45,7 @@
 .locale-menu summary,.nav-actions>.locale-menu>summary{display:flex;align-items:center;gap:6px;box-sizing:border-box;height:44px;width:max-content;max-width:100%;padding:0 10px;border:1px solid #9bb4bd;border-radius:8px;cursor:pointer;font:600 14px system-ui;background:#183b4b;color:white;list-style:none}
 .locale-menu summary::-webkit-details-marker{display:none}
 .locale-menu summary::after{content:"▾"}
-.locale-menu img{display:block;flex:none;width:18px;height:13px;object-fit:cover;border-radius:2px}
+.locale-menu img{display:block;flex:none;width:22px;height:22px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #ffffff4d}details.locale-menu section{overflow-x:hidden}@media(max-width:370px){details.locale-menu section{padding:2px}details.locale-menu section button{padding-inline:5px;gap:6px}}
 .locale-menu section{position:absolute;z-index:100;inset-inline-end:0;top:100%;width:max-content;max-width:calc(100vw - 24px);max-height:min(52vh,340px);overflow:auto;background:#183b4b;padding:4px;border-radius:8px}
 .locale-menu section button,.nav-actions .locale-menu section button{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;border:0;padding:5px 9px;color:white;background:transparent;cursor:pointer;text-align:start}
 .locale-menu section button:is(:focus-visible,:hover,[aria-pressed=true]){background:#28566a}
